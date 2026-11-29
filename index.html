@@ -2,7 +2,7 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Festas em Família</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14352a">
@@ -78,6 +78,26 @@ body.guest #tabs button:not([data-tab=chat]),body.guest #evsw,body.guest #btnNew
 .gg.db .bx{display:flex;align-items:center;justify-content:center;font-size:1.3rem;min-height:44px}
 .nr{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
 .gs{font-weight:700;text-align:center;margin:8px 0}
+html{-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}
+body{overscroll-behavior-y:none}.wrap{padding-top:calc(20px + env(safe-area-inset-top))}
+nav.tabs button .ti{margin-right:5px}
+@media (max-width:720px){
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--pine);border-top:1px solid #ffffff2e;flex-wrap:nowrap;overflow-x:auto;gap:2px;scrollbar-width:none}
+  nav.tabs button{flex:1 0 auto;min-width:64px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 6px;background:transparent;font-size:.66rem;position:relative;border-radius:10px}
+  nav.tabs button .ti{font-size:1.3rem;margin:0}
+  nav.tabs button .dot{position:absolute;top:1px;right:8px;margin:0}
+  .wrap{padding-bottom:100px}.toast{bottom:92px}.chat{height:min(58dvh,520px)}
+}
+#lb{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.94);display:flex;flex-direction:column}
+.lbbar{display:flex;gap:8px;justify-content:flex-end;padding:10px;padding-top:calc(10px + env(safe-area-inset-top))}
+.lbbox{flex:1;overflow:auto;display:flex;touch-action:pan-x pan-y pinch-zoom}
+#lbImg{margin:auto;max-width:100%;max-height:100%;object-fit:contain}#lbImg.full{max-width:none;max-height:none}
+.zm{cursor:zoom-in}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0}.bn{flex:0 0 92px;font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt{flex:1;background:#e6ebe6;border-radius:99px;height:14px;overflow:hidden}.bt i{display:block;height:100%;background:var(--berry);border-radius:99px}
+.gb.hxc{width:28px;height:28px;aspect-ratio:auto;font-size:.8rem;border-radius:50%;flex:0 0 28px}.hx{display:flex;flex-direction:column;align-items:flex-start;margin:0 auto;width:fit-content;max-width:100%;overflow-x:auto}
+.gg.sd{gap:0;max-width:380px}.gg.sd .gb{border-radius:0;font-size:1rem}.gg.sd .gb.br{border-right:2px solid #333}.gg.sd .gb.bb{border-bottom:2px solid #333}.gb.fx{background:#e6ebe6;font-weight:700}.gb.us{color:#1d4ed8}
+.gg.tm{max-width:300px}
 .rooms{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .rooms button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer}
 .rooms button[aria-pressed=true]{background:var(--pine);color:#fff;border-color:var(--pine)}
@@ -150,14 +170,14 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
   <main id="app" hidden>
     <div class="evsw" id="evsw"></div>
     <nav class="tabs" role="tablist" id="tabs">
-      <button role="tab" data-tab="noticias" aria-selected="true">Notícias</button>
-      <button role="tab" data-tab="convite" aria-selected="false">Convite</button>
-      <button role="tab" data-tab="presenca" aria-selected="false">Presença</button>
-      <button role="tab" data-tab="prendas" aria-selected="false" id="tabPrendas">Prendas</button>
-      <button role="tab" data-tab="pratos" aria-selected="false">Pratos</button>
-      <button role="tab" data-tab="jogos" aria-selected="false">Jogos</button>
-      <button role="tab" data-tab="chat" aria-selected="false">Chat<span class="dot" id="chatDot" hidden></span></button>
-      <button role="tab" data-tab="admin" aria-selected="false" id="tabAdmin" hidden>Administração</button>
+      <button role="tab" data-tab="noticias" aria-selected="true"><span class="ti">📰</span><span class="tl">Notícias</span></button>
+      <button role="tab" data-tab="convite" aria-selected="false"><span class="ti">💌</span><span class="tl">Convite</span></button>
+      <button role="tab" data-tab="presenca" aria-selected="false"><span class="ti">✅</span><span class="tl">Presença</span></button>
+      <button role="tab" data-tab="prendas" aria-selected="false" id="tabPrendas"><span class="ti">🎁</span><span class="tl">Prendas</span></button>
+      <button role="tab" data-tab="pratos" aria-selected="false"><span class="ti">🍽️</span><span class="tl">Pratos</span></button>
+      <button role="tab" data-tab="jogos" aria-selected="false"><span class="ti">🎮</span><span class="tl">Jogos</span></button>
+      <button role="tab" data-tab="chat" aria-selected="false"><span class="ti">💬</span><span class="tl">Chat</span><span class="dot" id="chatDot" hidden></span></button>
+      <button role="tab" data-tab="admin" aria-selected="false" id="tabAdmin" hidden><span class="ti">⚙️</span><span class="tl">Admin</span></button>
     </nav>
 
     <section class="card" data-sec="noticias">
@@ -168,7 +188,7 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
     </section>
 
     <section class="card" data-sec="convite" hidden>
-      <img id="evCover" alt="" hidden style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:12px">
+      <img id="evCover" class="zm" alt="" hidden style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:12px">
       <h2 id="evTitle"></h2>
       <div class="hero-date" id="evDate"></div>
       <p id="evPlace" style="margin:4px 0 12px"></p>
@@ -211,14 +231,26 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
 
     <section class="card" data-sec="jogos" hidden>
       <h2>🎮 Jogos</h2>
+      <div class="rooms" id="gTabs"><button data-gt="lobby" aria-pressed="true">🎮 Jogos</button><button data-gt="rank" aria-pressed="false">📊 Rankings</button><button data-gt="tour" aria-pressed="false">🏆 Torneios</button></div>
       <div id="gLobby">
         <p class="hint" id="gCount"></p>
         <div id="gCards" class="gcards"></div>
         <h3>Salas online abertas</h3>
         <ul class="list" id="gRooms"></ul>
       </div>
+      <div id="gRank" hidden>
+        <label for="rkGame">Jogo</label><select id="rkGame"></select>
+        <div id="rkChart"></div>
+        <h3>Os meus resultados</h3>
+        <div id="rkMine"></div>
+      </div>
+      <div id="gTour" hidden>
+        <p class="hint">Torneios de eliminatórias (2 a 8 jogadores) nos jogos online de 2 pessoas. Quem cria o torneio tem de manter o site aberto para as rondas avançarem.</p>
+        <div class="row"><select id="tGame"></select><input id="tName" maxlength="40" placeholder="Nome do torneio"><button class="btn" id="btnTour" type="button" style="flex:0 0 auto">Criar</button></div>
+        <div id="tList" style="margin-top:12px"></div>
+      </div>
       <div id="gPlay" hidden>
-        <p><button class="btn ghost small" id="gBack" type="button">← Voltar aos jogos</button> <b id="gTitle"></b></p>
+        <p><button class="btn ghost small" id="gBack" type="button">← Voltar</button> <b id="gTitle"></b></p>
         <div id="gArea"></div>
       </div>
     </section>
@@ -298,12 +330,16 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
     </section>
   </main>
 </div>
+<div id="lb" hidden>
+  <div class="lbbar"><button class="btn small" id="lbSave" type="button">⬇ Guardar</button><button class="btn small" id="lbShare" type="button" hidden>↗ Partilhar</button><button class="btn small" id="lbX" type="button">✕ Fechar</button></div>
+  <div class="lbbox"><img id="lbImg" alt="Foto"></div>
+</div>
 <div class="toast" id="toast" hidden></div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,browserPopupRedirectResolver,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,addDoc,onSnapshot,serverTimestamp,query,orderBy,limit,where,updateDoc,arrayUnion} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,addDoc,onSnapshot,serverTimestamp,query,orderBy,limit,where,updateDoc,arrayUnion,getDocs,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 import {getStorage, ref as sRef, uploadBytesResumable, getDownloadURL} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 import {getMessaging, getToken} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
@@ -426,7 +462,9 @@ function listen() {
   });
   watchRooms(watch);
   watch(query(collection(db, "news"), orderBy("createdAt", "desc"), limit(20)), s => { newsPosts = snap(s); renderNews(); });
-  watch(query(collection(db, "gameRooms"), orderBy("createdAt", "desc"), limit(30)), s => { gRoomsList = snap(s); renderGRooms(); });
+  watch(query(collection(db, "gameRooms"), orderBy("createdAt", "desc"), limit(30)), s => { gRoomsList = snap(s); renderGRooms(); runAdvance(); });
+  watch(query(collection(db, "tournaments"), orderBy("createdAt", "desc"), limit(10)), s => { tours = snap(s); renderTours(); runAdvance(); });
+  loadGames().then(() => { renderGRooms(); renderTours(); runAdvance(); });
   loadWorld();
   if (isAdmin) {
     watch(collection(db, "admins"), s => showAdmins(s.docs.map(d => d.id)));
@@ -593,7 +631,7 @@ function renderChat() {
     const t = m.createdAt?.toDate ? m.createdAt.toDate().toLocaleString("pt-PT", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}) : "";
     const del = (mine || (isAdmin && room === "geral")) ? ` <button class="x" data-del="${room === "geral" ? "messages" : "dm"}" data-id="${esc(m.id)}" aria-label="Apagar mensagem">×</button>` : "";
     const vid = m.video && m.video.startsWith("https://firebasestorage.googleapis.com/") ? `<video src="${esc(m.video)}" controls preload="metadata" playsinline></video>` : "";
-    const img = m.image && m.image.startsWith("data:image/") ? `<img src="${m.image}" alt="Imagem enviada">` : "";
+    const img = m.image && m.image.startsWith("data:image/") ? `<img class="zm" loading="lazy" decoding="async" src="${m.image}" alt="Imagem enviada">` : "";
     return `<div class="msg${mine ? " me" : ""}"><small>${esc(m.name)} · ${t}${del}</small>${esc(m.text)}${img}${vid}</div>`;
   }).join("") : '<p class="hint">Ainda não há mensagens. Diz olá! 👋</p>';
   if (near || changed) box.scrollTop = box.scrollHeight;
@@ -613,7 +651,7 @@ document.addEventListener("visibilitychange", () => { if (user && !document.hidd
 
 // imagens (guardadas no Firestore) e vídeos (Firebase Storage)
 let pendingVideo = null;
-function shrink(file, max = 720, lim = 800000) {
+function shrink(file, max = 1024, lim = 700000) {
   return new Promise((ok, bad) => {
     const img = new Image(), url = URL.createObjectURL(file);
     img.onload = () => {
@@ -788,7 +826,7 @@ function showGuests(emails) {
 let newsPosts = [], worldAt = 0;
 const FEEDS = [["RTP", "https://www.rtp.pt/noticias/rss"], ["Público", "https://feeds.feedburner.com/PublicoRSS"]];
 function renderNews() {
-  $("nFam").innerHTML = newsPosts.length ? newsPosts.map(n => `<article class="post"><h3>${esc(n.title)}</h3><small>${n.createdAt?.toDate ? n.createdAt.toDate().toLocaleDateString("pt-PT", {dateStyle: "long"}) : ""} · ${esc(n.author || "")}${isAdmin ? ` <button class="btn del" data-del="news" data-id="${esc(n.id)}">Apagar</button>` : ""}</small>${n.image && n.image.startsWith("data:image/") ? `<img class="pimg" src="${n.image}" alt="">` : ""}<p style="white-space:pre-wrap;margin:6px 0 0">${esc(n.text)}</p></article>`).join("") : '<p class="hint">Ainda não há novidades. Os administradores podem publicar aqui.</p>';
+  $("nFam").innerHTML = newsPosts.length ? newsPosts.map(n => `<article class="post"><h3>${esc(n.title)}</h3><small>${n.createdAt?.toDate ? n.createdAt.toDate().toLocaleDateString("pt-PT", {dateStyle: "long"}) : ""} · ${esc(n.author || "")}${isAdmin ? ` <button class="btn del" data-del="news" data-id="${esc(n.id)}">Apagar</button>` : ""}</small>${n.image && n.image.startsWith("data:image/") ? `<img class="pimg zm" loading="lazy" decoding="async" src="${n.image}" alt="">` : ""}<p style="white-space:pre-wrap;margin:6px 0 0">${esc(n.text)}</p></article>`).join("") : '<p class="hint">Ainda não há novidades. Os administradores podem publicar aqui.</p>';
 }
 async function loadWorld() {
   if (Date.now() - worldAt < 600000) return; worldAt = Date.now();
@@ -804,20 +842,24 @@ async function loadWorld() {
 }
 
 // ---------- Jogos ----------
-let GAMES = null, gRoomsList = [], gSub = null, gRun = null, gCur = null;
+let GAMES = null, MOD = null, gRoomsList = [], gSub = null, gRun = null, gCur = null, gRunInfo = null, scores = [], tours = [], recorded = new Set(), advancing = false;
 const BOLHAS = {id: "bolhas", name: "Bubble Shooter", emoji: "🫧", desc: "Rebenta bolhas da mesma cor.", min: 1, max: 1, run: el => {
   el.innerHTML = '<p class="gs">Pontos: <b id="bScore">0</b></p><canvas id="bCv" style="display:block;margin:0 auto;width:100%;max-width:320px;aspect-ratio:320/460;background:#0f2a45;border-radius:12px;touch-action:none"></canvas>';
-  return startGame($("bCv"), s => { $("bScore").textContent = s; });
+  return startGame($("bCv"), s => { $("bScore").textContent = s; if (MOD && MOD.hooks.s) MOD.hooks.s(s); });
 }};
-function stopGame() { gSub?.(); gSub = null; gRun?.stop?.(); gRun = null; gCur = null; }
+function stopGame() {
+  if (gRunInfo && gRunInfo.best > 0 && user) addDoc(collection(db, "scores"), {game: gRunInfo.g.id, uid: user.uid, name: myName(), mode: "solo", v: gRunInfo.best, createdAt: serverTimestamp()}).catch(() => {});
+  gRunInfo = null; if (MOD) MOD.hooks.s = null;
+  gSub?.(); gSub = null; gRun?.stop?.(); gRun = null; gCur = null;
+}
 async function loadGames() {
   if (GAMES) return GAMES;
-  try { GAMES = [...(await import("./jogos.js")).GAMES, BOLHAS]; }
+  try { MOD = await import("./jogos.js"); GAMES = [...MOD.GAMES, BOLHAS]; }
   catch (e) { console.error(e); $("gCount").textContent = "Falta enviar o ficheiro jogos.js para o GitHub (na mesma pasta do index.html)."; }
   return GAMES;
 }
 async function showLobby() {
-  stopGame(); $("gLobby").hidden = false; $("gPlay").hidden = true;
+  stopGame(); setGT("lobby");
   if (!(await loadGames())) return;
   $("gCount").textContent = `${GAMES.length} jogos · ${GAMES.filter(g => g.max >= 2).length} para jogar online com a família`;
   $("gCards").innerHTML = GAMES.map(g => `<div class="gcard"><b>${g.emoji} ${esc(g.name)}</b><small>${esc(g.desc)}</small><div>${g.min <= 1 ? `<button class="btn small" data-solo="${g.id}">Jogar</button> ` : ""}${g.max >= 2 ? `<button class="btn small" data-new="${g.id}">Sala online</button>` : ""}</div></div>`).join("");
@@ -831,14 +873,15 @@ $("gCards").onclick = e => {
 $("gBack").onclick = () => showLobby();
 
 function playLocal(g) {
-  stopGame(); $("gLobby").hidden = true; $("gPlay").hidden = false; $("gTitle").textContent = g.emoji + " " + g.name;
-  if (g.run) { gRun = g.run($("gArea")); return; }
+  stopGame(); showPlay(); $("gTitle").textContent = g.emoji + " " + g.name;
+  if (g.run) { gRunInfo = {g, best: 0}; MOD.hooks.s = v => { if (v > gRunInfo.best) gRunInfo.best = v; }; gRun = g.run($("gArea")); return; }
   gCur = {g, mode: "local", i: 0, s: g.init(1)}; drawLocal();
 }
 const drawLocal = () => { $("gArea").innerHTML = gCur.g.html(gCur.s, 0, ["Tu"]) + '<p style="text-align:center"><button class="btn small" data-again>↻ Recomeçar</button></p>'; };
 function gMove(m) {
   const c = gCur; if (!c) return;
   const n = c.g.move(c.s, m, c.i); if (!n) return;
+  if (c.mode === "local" && n.win != null && c.s.win == null) recordSolo(c.g, n);
   c.s = n;
   if (c.mode === "local") drawLocal();
   else updateDoc(doc(db, "gameRooms", c.id), {state: JSON.stringify(n)}).catch(e => toast("Erro: " + (e.code || "")));
@@ -849,7 +892,7 @@ $("gArea").onclick = e => {
   if ("start" in b.dataset && c.mode === "online") return updateDoc(doc(db, "gameRooms", c.id), {status: "playing", state: JSON.stringify(c.g.init(c.r.players.length))});
   if ("again" in b.dataset) {
     if (c.mode === "local") { c.s = c.g.init(1); drawLocal(); }
-    else updateDoc(doc(db, "gameRooms", c.id), {state: JSON.stringify(c.g.init(c.r.players.length))});
+    else updateDoc(doc(db, "gameRooms", c.id), {state: JSON.stringify(c.g.init(c.r.players.length)), round: increment(1)});
     return;
   }
   if (b.dataset.m === undefined) return;
@@ -886,7 +929,7 @@ $("gRooms").onclick = async e => {
   if (b.dataset.delroom) run(() => deleteDoc(doc(db, "gameRooms", b.dataset.delroom)), "Sala apagada");
 };
 function openRoomGame(id) {
-  stopGame(); $("gLobby").hidden = true; $("gPlay").hidden = false;
+  stopGame(); showPlay();
   gSub = onSnapshot(doc(db, "gameRooms", id), renderRoomGame, e => toast("Erro: " + (e.code || "")));
 }
 function renderRoomGame(s) {
@@ -904,6 +947,7 @@ function renderRoomGame(s) {
     return;
   }
   gCur.s = JSON.parse(r.state);
+  if (gCur.s.win != null) { const key = s.id + "_" + (r.round || 0); if (!recorded.has(key)) { recorded.add(key); recordOnline(g, r, gCur.s, i, key); } }
   $("gArea").innerHTML = g.html(gCur.s, i, names) + (gCur.s.win != null && r.host === user.uid ? '<p style="text-align:center"><button class="btn small" data-again>↻ Jogar de novo</button></p>' : "");
 }
 
@@ -932,6 +976,124 @@ function applySite(d) {
 }
 getDoc(doc(db, "config", "site")).then(s => applySite(s.exists() ? s.data() : null)).catch(() => {});
 $("btnSite").onclick = () => run(() => setDoc(doc(db, "config", "site"), {name: $("sName").value.trim().slice(0, 40), emoji: [...$("sEmoji").value.trim()].slice(0, 2).join("")}), "Aspeto guardado");
+
+// ---------- Resultados, rankings e torneios ----------
+function setGT(k) {
+  $("gTabs").hidden = false; $("gPlay").hidden = true;
+  $("gLobby").hidden = k !== "lobby"; $("gRank").hidden = k !== "rank"; $("gTour").hidden = k !== "tour";
+  document.querySelectorAll("#gTabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.gt === k));
+}
+function showPlay() { ["gLobby", "gRank", "gTour", "gTabs"].forEach(id => { $(id).hidden = true; }); $("gPlay").hidden = false; }
+$("gTabs").onclick = async e => {
+  const b = e.target.closest("button[data-gt]"); if (!b) return; const k = b.dataset.gt;
+  if (k === "lobby") return showLobby();
+  stopGame(); setGT(k); if (!(await loadGames())) return;
+  if (k === "rank") { await loadScores(); renderRank(); } else renderTours();
+};
+function recordSolo(g, s) {
+  const m = MOD?.META[g.id]; if (!m || !user) return; const v = m.sc(s); if (v == null) return;
+  addDoc(collection(db, "scores"), {game: g.id, uid: user.uid, name: myName(), mode: "solo", v, createdAt: serverTimestamp()}).catch(() => {});
+}
+function recordOnline(g, r, s, i, key) {
+  setDoc(doc(db, "scores", key + "_" + user.uid), {game: g.id, uid: user.uid, name: myName(), mode: "online", res: s.win === -1 ? "d" : s.win === i ? "w" : "l", tid: r.tid || null, createdAt: serverTimestamp()}).catch(() => {});
+}
+async function loadScores() {
+  try { scores = (await getDocs(query(collection(db, "scores"), orderBy("createdAt", "desc"), limit(500)))).docs.map(d => d.data()); } catch (e) { console.error(e); }
+}
+$("rkGame").onchange = () => renderRank();
+function renderRank() {
+  const ids = [...new Set(scores.map(x => x.game))], keep = $("rkGame").value;
+  $("rkGame").innerHTML = '<option value="">🏅 Geral (vitórias online)</option>' + GAMES.filter(g => ids.includes(g.id)).map(g => `<option value="${g.id}">${g.emoji} ${esc(g.name)}</option>`).join("");
+  $("rkGame").value = ids.includes(keep) ? keep : "";
+  const sel = $("rkGame").value, g = GAMES.find(x => x.id === sel), nm = {};
+  scores.forEach(x => { if (!nm[x.uid]) nm[x.uid] = x.name; });
+  const bars = (rows, fmt) => { const mx = Math.max(...rows.map(r => r.p), 0.0001); return rows.length ? rows.map(r => `<div class="bar"><span class="bn">${esc(r.n)}</span><div class="bt"><i style="width:${Math.max(4, r.p / mx * 100)}%"></i></div><b>${fmt(r)}</b></div>`).join("") : '<p class="hint">Ainda sem resultados.</p>'; };
+  const wins = list => { const w = {}, t = {}; list.forEach(x => { t[x.uid] = (t[x.uid] || 0) + 1; if (x.res === "w") w[x.uid] = (w[x.uid] || 0) + 1; }); return Object.keys(t).map(u => ({n: nm[u], p: w[u] || 0, t: t[u]})).sort((a, b) => b.p - a.p); };
+  let html = "";
+  if (!g) html = "<h3>Vitórias online (todos os jogos)</h3>" + bars(wins(scores.filter(x => x.mode === "online")), r => `${r.p} / ${r.t}`);
+  else {
+    const on = scores.filter(x => x.game === sel && x.mode === "online"), so = scores.filter(x => x.game === sel && x.mode === "solo"), meta = MOD?.META[sel] || {};
+    if (on.length) html += "<h3>Vitórias online</h3>" + bars(wins(on), r => `${r.p} / ${r.t}`);
+    if (so.length) {
+      const best = {}; so.forEach(x => { const c = best[x.uid]; best[x.uid] = c == null ? x.v : meta.sum ? c + x.v : meta.low ? Math.min(c, x.v) : Math.max(c, x.v); });
+      const rows = Object.keys(best).map(u => ({n: nm[u], v: best[u], p: meta.low ? 1 / Math.max(best[u], 1) : best[u]})).sort((a, b) => b.p - a.p);
+      html += `<h3>${meta.sum ? "Vitórias" : meta.low ? "Melhores (menos é melhor)" : "Recordes"}</h3>` + bars(rows, r => r.v);
+    }
+  }
+  $("rkChart").innerHTML = html;
+  const mine = scores.filter(x => x.uid === user.uid), mw = mine.filter(x => x.res === "w").length;
+  $("rkMine").innerHTML = `<p class="hint">${mine.length} resultados guardados · ${mw} vitórias online</p><ul class="list">` + (mine.slice(0, 15).map(x => {
+    const gg = GAMES.find(y => y.id === x.game); return `<li><span>${gg ? gg.emoji + " " + esc(gg.name) : esc(x.game)}<small>${x.createdAt?.toDate ? x.createdAt.toDate().toLocaleDateString("pt-PT") : ""}</small></span><b>${x.mode === "online" ? {w: "🏅 Vitória", l: "Derrota", d: "Empate"}[x.res] : x.v}</b></li>`; }).join("") || "<li>Ainda não jogaste nada.</li>") + "</ul>";
+}
+
+// ----- torneios (eliminatórias; o anfitrião faz avançar as rondas) -----
+const nameOfP = p => esc(p?.name || "—");
+function renderTours() {
+  if (!GAMES) return;
+  $("tGame").innerHTML = GAMES.filter(g => g.min === 2 && g.max === 2 && !g.run).map(g => `<option value="${g.id}">${g.emoji} ${esc(g.name)}</option>`).join("");
+  $("tList").innerHTML = tours.length ? tours.map(t => {
+    const g = GAMES.find(x => x.id === t.game), me = t.uids.includes(user.uid);
+    const rounds = (t.rounds || []).map((rd, k) => `<small>Ronda ${k + 1}</small><ul class="list">${rd.matches.map(m => {
+      const mine = m.a.uid === user.uid || m.b?.uid === user.uid;
+      return `<li><span>${nameOfP(m.a)} vs ${nameOfP(m.b)}${m.w ? ` → 🏅 ${esc(m.w === m.a.uid ? m.a.name : m.b.name)}` : ""}</span>${!m.w && m.room && mine ? `<button class="btn small" data-troom="${m.room}">Jogar</button>` : ""}</li>`; }).join("")}</ul>`).join("");
+    return `<div class="gcard" style="margin-bottom:10px"><b>🏆 ${esc(t.name)}</b> <small style="display:inline">${g ? g.emoji + " " + esc(g.name) : ""} · ${t.status === "open" ? "inscrições abertas" : t.status === "running" ? "a decorrer" : "terminado"}</small><p>${t.players.map(p => esc(p.name)).join(", ")}</p>${t.champion ? `<p class="gs">🥇 Campeão: ${esc(t.champion.name)}</p>` : ""}${rounds}<div>${t.status === "open" && !me && t.players.length < 8 ? `<button class="btn small" data-tjoin="${t.id}">Entrar</button> ` : ""}${t.status === "open" && t.host === user.uid && t.players.length >= 2 ? `<button class="btn small" data-tstart="${t.id}">Começar</button> ` : ""}${t.host === user.uid || isAdmin ? `<button class="btn del" data-tdel="${t.id}">🗑</button>` : ""}</div></div>`;
+  }).join("") : '<p class="hint">Ainda não há torneios. Cria o primeiro!</p>';
+}
+$("btnTour").onclick = () => {
+  const name = $("tName").value.trim(), g = $("tGame").value; if (!name || !g) return toast("Dá um nome ao torneio e escolhe um jogo.");
+  run(async () => { await addDoc(collection(db, "tournaments"), {name, game: g, host: user.uid, status: "open", players: [{uid: user.uid, name: myName()}], uids: [user.uid], rounds: [], champion: null, createdAt: serverTimestamp()}); $("tName").value = ""; }, "Torneio criado");
+};
+$("tList").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.troom) return openRoomGame(b.dataset.troom);
+  if (b.dataset.tjoin) return run(() => updateDoc(doc(db, "tournaments", b.dataset.tjoin), {players: arrayUnion({uid: user.uid, name: myName()}), uids: arrayUnion(user.uid)}), "Inscrito!");
+  if (b.dataset.tstart) return run(() => startTour(tours.find(t => t.id === b.dataset.tstart)), "Torneio iniciado!");
+  if (b.dataset.tdel) run(() => deleteDoc(doc(db, "tournaments", b.dataset.tdel)), "Torneio apagado");
+};
+async function pairRound(t, players) {
+  const g = GAMES.find(x => x.id === t.game), ps = [...players].sort(() => Math.random() - .5), matches = [];
+  for (let k = 0; k < ps.length; k += 2) {
+    const a = ps[k], b = ps[k + 1] || null, m = {a, b, room: null, w: b ? null : a.uid};
+    if (b) m.room = (await addDoc(collection(db, "gameRooms"), {game: g.id, host: user.uid, status: "playing", players: [a, b], uids: [a.uid, b.uid], state: JSON.stringify(g.init(2)), tid: t.id, createdAt: serverTimestamp()})).id;
+    matches.push(m);
+  }
+  return matches;
+}
+async function startTour(t) { await updateDoc(doc(db, "tournaments", t.id), {status: "running", rounds: [{matches: await pairRound(t, t.players)}]}); }
+function runAdvance() { if (user && GAMES) tours.forEach(t => { if (t.host === user.uid && t.status === "running") advanceT(t); }); }
+async function advanceT(t) {
+  if (advancing) return; advancing = true;
+  try {
+    const g = GAMES.find(x => x.id === t.game), rounds = JSON.parse(JSON.stringify(t.rounds)), cur = rounds[rounds.length - 1]; let changed = false;
+    for (const m of cur.matches) {
+      if (m.w || !m.room) continue;
+      const r = gRoomsList.find(x => x.id === m.room); if (!r || !r.state) continue;
+      const s = JSON.parse(r.state); if (s.win == null) continue;
+      if (s.win === -1) { await updateDoc(doc(db, "gameRooms", m.room), {state: JSON.stringify(g.init(2)), round: increment(1)}); continue; }
+      m.w = r.players[s.win].uid; changed = true;
+    }
+    if (!changed) return;
+    if (cur.matches.every(m => m.w)) {
+      const ws = cur.matches.map(m => m.w === m.a.uid ? m.a : m.b);
+      if (ws.length === 1) { await updateDoc(doc(db, "tournaments", t.id), {rounds, status: "done", champion: ws[0]}); return; }
+      rounds.push({matches: await pairRound(t, ws)});
+    }
+    await updateDoc(doc(db, "tournaments", t.id), {rounds});
+  } catch (e) { console.error(e); } finally { advancing = false; }
+}
+
+// ---------- Fotos em ecrã inteiro (ver em grande, guardar, partilhar) ----------
+document.addEventListener("click", e => {
+  const im = e.target.closest("img.zm"); if (!im) return;
+  $("lbImg").src = im.src; $("lbImg").classList.remove("full"); $("lb").hidden = false; $("lbShare").hidden = !navigator.canShare;
+});
+$("lbImg").onclick = () => $("lbImg").classList.toggle("full");
+$("lbX").onclick = () => { $("lb").hidden = true; $("lbImg").removeAttribute("src"); };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("lb").hidden) $("lbX").click(); });
+$("lbSave").onclick = () => { const a = document.createElement("a"); a.href = $("lbImg").src; a.download = "foto-" + Date.now() + ".jpg"; document.body.appendChild(a); a.click(); a.remove(); };
+$("lbShare").onclick = async () => {
+  try { const b = await (await fetch($("lbImg").src)).blob(), f = new File([b], "foto.jpg", {type: b.type || "image/jpeg"}); if (navigator.canShare({files: [f]})) await navigator.share({files: [f]}); else toast("Partilha não suportada neste aparelho."); } catch (e) { /* cancelado */ }
+};
 
 // ---------- Ações ----------
 const run = async (fn, ok) => { try { await fn(); toast(ok); } catch (e) { console.error(e); toast("Erro: " + (e.code || "ligação")); } };
