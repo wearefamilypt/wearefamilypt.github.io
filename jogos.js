@@ -1,4 +1,5 @@
 // jogos.js — cada jogo: {id, name, emoji, desc, min, max, init(n), move(estado, jogada, jogador) -> estado|null, html(estado, jogador, nomes)}
+export const hooks = {s: null};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const R = n => Math.floor(Math.random() * n);
 const sh = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = R(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -336,7 +337,7 @@ const snake = {id: "cobra", name: "Cobra", emoji: "🐍", desc: "Come sem bater.
         if (h[0] < 0 || h[1] < 0 || h[0] >= N || h[1] >= N || sn.some(p => p[0] === h[0] && p[1] === h[1])) dead = true;
         else { sn.unshift(h); if (h[0] === food[0] && h[1] === food[1]) { sc++; food = spawnF(); } else sn.pop(); }
       }
-      el.querySelector("#scs").textContent = sc;
+      el.querySelector("#scs").textContent = sc; if (hooks.s) hooks.s(sc);
       x.clearRect(0, 0, 300, 300); x.fillStyle = "#e63946"; x.fillRect(food[0] * S + 2, food[1] * S + 2, S - 4, S - 4);
       sn.forEach((p, k) => { x.fillStyle = dead ? "#888" : k ? "#2a9d8f" : "#8ce99a"; x.fillRect(p[0] * S + 1, p[1] * S + 1, S - 2, S - 2); });
       if (dead) { x.fillStyle = "#fff"; x.font = "bold 22px sans-serif"; x.textAlign = "center"; x.fillText("Fim! Toca para recomeçar", 150, 150); }
@@ -351,7 +352,7 @@ const mkCanvas = (el, W, H, hint) => {
   el.innerHTML = `<p class="gs">Pontos: <b id="asc">0</b></p><canvas width="${W}" height="${H}" style="display:block;margin:0 auto;width:100%;max-width:${W}px;background:#0f2a45;border-radius:12px;touch-action:none"></canvas><p class="gs" style="font-weight:400">${hint}</p>`;
   const cv = el.querySelector("canvas"), sc = el.querySelector("#asc");
   const pos = e => { const b = cv.getBoundingClientRect(), t = (e.touches && e.touches[0]) || e; return [(t.clientX - b.left) * W / b.width, (t.clientY - b.top) * H / b.height]; };
-  return {cv, x: cv.getContext("2d"), score: v => { sc.textContent = v; }, pos};
+  return {cv, x: cv.getContext("2d"), score: (v, n = v) => { sc.textContent = v; if (typeof n === "number" && hooks.s) hooks.s(n); }, pos};
 };
 const raf = fn => { let id, on = true, last = performance.now(); const f = t => { if (!on) return; fn(Math.min(.05, (t - last) / 1000)); last = t; id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); return {stop() { on = false; cancelAnimationFrame(id); }}; };
 const msg = (x, t, W, H) => { x.fillStyle = "#fff"; x.font = "bold 20px sans-serif"; x.textAlign = "center"; x.fillText(t, W / 2, H / 2); };
@@ -386,7 +387,7 @@ const pong = {id: "pong", name: "Pong", emoji: "🏓", desc: "Contra o computado
     const c = mkCanvas(el, 400, 260, "Arrasta para mexer a tua raquete (à esquerda). Toca para recomeçar."), x = c.x;
     let py, ay, bx, by, vx, vy, a, b, over;
     const serve = d => { bx = 200; by = 130; vx = 190 * d; vy = (Math.random() - .5) * 200; };
-    const reset = () => { py = ay = 105; a = b = 0; over = false; serve(1); c.score("0 - 0"); };
+    const reset = () => { py = ay = 105; a = b = 0; over = false; serve(1); c.score("0 - 0", 0); };
     const mv = e => { py = Math.max(0, Math.min(210, c.pos(e)[1] - 25)); if (e.cancelable) e.preventDefault(); };
     c.cv.onmousemove = mv; c.cv.ontouchmove = mv; c.cv.ontouchstart = mv; c.cv.onclick = () => { if (over) reset(); };
     reset();
@@ -398,7 +399,7 @@ const pong = {id: "pong", name: "Pong", emoji: "🏓", desc: "Contra o computado
         if (vx < 0 && bx < 22 && bx > 6 && by > py - 4 && by < py + 54) { vx = Math.min(420, -vx * 1.06); vy += (by - py - 25) * 5; }
         if (vx > 0 && bx > 378 && bx < 394 && by > ay - 4 && by < ay + 54) { vx = -vx * 1.03; vy += (by - ay - 25) * 4; }
         if (bx < 0) { b++; serve(1); } else if (bx > 400) { a++; serve(-1); }
-        c.score(a + " - " + b); if (a >= 7 || b >= 7) over = true;
+        c.score(a + " - " + b, a); if (a >= 7 || b >= 7) over = true;
       }
       x.clearRect(0, 0, 400, 260); x.fillStyle = "#fff"; x.fillRect(8, py, 8, 50); x.fillRect(384, ay, 8, 50);
       x.beginPath(); x.arc(bx, by, 6, 0, 7); x.fill();
@@ -410,7 +411,7 @@ const apanha = {id: "prendas", name: "Apanha as Prendas", emoji: "🎁", desc: "
   run(el) {
     const c = mkCanvas(el, 320, 420, "Arrasta para mexer o cesto. Tens 3 vidas (o carvão tira vidas)."), x = c.x;
     let bx, it, pts, lives, t, over;
-    const upd = () => c.score(pts + " · ❤️ " + lives);
+    const upd = () => c.score(pts + " · ❤️ " + lives, pts);
     const reset = () => { bx = 160; it = []; pts = 0; lives = 3; t = 0; over = false; upd(); };
     const mv = e => { bx = Math.max(24, Math.min(296, c.pos(e)[0])); if (e.cancelable) e.preventDefault(); };
     c.cv.onmousemove = mv; c.cv.ontouchmove = mv; c.cv.ontouchstart = mv; c.cv.onclick = () => { if (over) reset(); };
@@ -465,7 +466,7 @@ const simon = {id: "simon", name: "Simon", emoji: "🎵", desc: "Repete a sequê
     bs.forEach(b => { b.onclick = () => {
       if (!input) return; const k = +b.dataset.k; flash(k, 200);
       if (k !== seq[pos]) { input = false; say.textContent = `Falhaste! Chegaste à ronda ${seq.length}. Toca em Começar.`; seq = []; return; }
-      if (++pos === seq.length) { input = false; say.textContent = "Muito bem!"; tm.push(setTimeout(next, 700)); }
+      if (++pos === seq.length) { input = false; say.textContent = "Muito bem!"; if (hooks.s) hooks.s(seq.length); tm.push(setTimeout(next, 700)); }
     }; });
     el.querySelector("#sgo").onclick = () => { tm.forEach(clearTimeout); tm = []; seq = []; next(); };
     return {stop() { tm.forEach(clearTimeout); }};
@@ -478,7 +479,7 @@ const toupeira = {id: "toupeira", name: "Caça à Toupeira", emoji: "🐹", desc
     const hs = [...el.querySelectorAll("[data-h]")], P = el.querySelector("#tp"), T = el.querySelector("#tt");
     let pts = 0, left = 0, up = -1, iv, mv;
     const show = () => { hs.forEach(b => { b.textContent = ""; }); up = R(9); hs[up].textContent = "🐹"; };
-    hs.forEach((b, i) => { b.onclick = () => { if (left > 0 && i === up) { pts++; P.textContent = pts; show(); } }; });
+    hs.forEach((b, i) => { b.onclick = () => { if (left > 0 && i === up) { pts++; P.textContent = pts; if (hooks.s) hooks.s(pts); show(); } }; });
     el.querySelector("#tgo").onclick = () => {
       clearInterval(iv); clearInterval(mv); pts = 0; left = 30; P.textContent = 0; T.textContent = 30; show();
       mv = setInterval(show, 800);
@@ -617,10 +618,122 @@ const damas = {id: "damas", name: "Damas", emoji: "🔴", desc: "Captura é obri
   }
 };
 
+// ================= JOGOS DA 3ª RONDA =================
+const HX = 9, hexN = (r, c) => [[r, c - 1], [r, c + 1], [r - 1, c], [r - 1, c + 1], [r + 1, c], [r + 1, c - 1]].filter(([a, b]) => a >= 0 && a < HX && b >= 0 && b < HX);
+const hex = {id: "hex", name: "Hex", emoji: "⬡", desc: "Liga os teus dois lados do tabuleiro.", min: 2, max: 2,
+  init: () => ({b: Array(81).fill(-1), turn: 0, win: null}),
+  move(s, m, i) {
+    m = +m; if (s.win != null || s.turn !== i || !(m >= 0 && m < 81) || s.b[m] >= 0) return null;
+    const n = cl(s); n.b[m] = i; const q = [];
+    for (let k = 0; k < HX; k++) { const x = i === 0 ? k : k * HX; if (n.b[x] === i) q.push(x); }
+    const seen = new Set(q); let won = false;
+    while (q.length) {
+      const x = q.pop(), r = (x / HX) | 0, c = x % HX;
+      if ((i === 0 && r === HX - 1) || (i === 1 && c === HX - 1)) { won = true; break; }
+      for (const [a, b] of hexN(r, c)) { const y = a * HX + b; if (n.b[y] === i && !seen.has(y)) { seen.add(y); q.push(y); } }
+    }
+    if (won) n.win = i; else n.turn = 1 - i; return n;
+  },
+  html: (s, i, names) => bar(st(s, i, names)) + bar("🔴 liga cima ↔ baixo · 🔵 liga esquerda ↔ direita") +
+    `<div class="hx">${Array.from({length: HX}, (_, r) => `<div class="nr" style="gap:2px;margin:2px 0;justify-content:flex-start;flex-wrap:nowrap;padding-left:${r * 15}px">${Array.from({length: HX}, (_, c) => btn(r * HX + c, s.b[r * HX + c] < 0 ? "" : PC4[s.b[r * HX + c]], "hxc", s.win != null || s.b[r * HX + c] >= 0 || s.turn !== i)).join("")}</div>`).join("")}</div>`
+};
+
+const TW = ["NATAL", "FESTA", "PRATO", "LUZES", "TRENO", "VELAS", "MESAS", "BOLOS", "VINHO", "RENAS", "CANTO", "JOGOS", "AMIGO", "TEMPO", "SONHO", "DOCES", "FRUTA", "SALAO", "NOITE", "FOGOS", "PRAIA", "MUNDO", "FAMIL", "CASAL", "BRIDE"].filter(w => w !== "FAMIL" && w !== "BRIDE");
+const tcol = (w, g) => { const res = Array(5).fill("g"), pool = [...w]; for (let i = 0; i < 5; i++) if (g[i] === w[i]) { res[i] = "c"; pool[i] = null; } for (let i = 0; i < 5; i++) if (res[i] !== "c") { const k = pool.indexOf(g[i]); if (k >= 0) { res[i] = "y"; pool[k] = null; } } return res; };
+const termo = {id: "termo", name: "Termo", emoji: "🔤", desc: "Descobre a palavra de 5 letras em 6 tentativas.", min: 1, max: 1,
+  init: () => ({w: TW[R(TW.length)], g: [], win: null}),
+  move(s, m) {
+    if (s.win != null) return null; const w = String(m).split(":")[1]?.toUpperCase().trim(); if (!w || !/^[A-Z]{5}$/.test(w)) return null;
+    const n = cl(s); n.g.push(w); if (w === s.w) n.win = 0; else if (n.g.length >= 6) n.win = -1; return n;
+  },
+  html: s => bar(s.win === 0 ? `🎉 Acertaste em ${s.g.length}!` : s.win === -1 ? `💀 Era ${s.w}` : `Tentativa ${s.g.length + 1}/6 · 🟩 certa · 🟧 noutro sítio`) +
+    grid(5, s.g.flatMap(g => tcol(s.w, g).map((c, k) => `<div class="gc t" style="background:${c === "c" ? "#2a9d8f" : c === "y" ? "#f4a261" : "#777"};color:#fff">${g[k]}</div>`)), "tm") +
+    (s.win == null ? row('<input id="gin" maxlength="5" style="max-width:130px;text-transform:uppercase">' + btn("g", "OK", "wide", false, 'data-inp="gin"')) : "")
+};
+
+const sdBase = () => { const d = sh([1, 2, 3, 4, 5, 6, 7, 8, 9]), bands = sh([0, 1, 2]), rows = bands.flatMap(b => sh([0, 1, 2]).map(r => b * 3 + r)), cols = sh([0, 1, 2]).flatMap(b => sh([0, 1, 2]).map(c => b * 3 + c)); return rows.flatMap(r => cols.map(c => d[(r * 3 + ((r / 3) | 0) + c) % 9])); };
+const sdOk = g => { const u = a => a.every(v => v) && new Set(a).size === 9; for (let k = 0; k < 9; k++) { if (!u(g.slice(k * 9, k * 9 + 9)) || !u(Array.from({length: 9}, (_, r) => g[r * 9 + k]))) return false; const br = ((k / 3) | 0) * 3, bc = (k % 3) * 3; if (!u(Array.from({length: 9}, (_, t) => g[(br + ((t / 3) | 0)) * 9 + bc + (t % 3)]))) return false; } return true; };
+const sudoku = {id: "sudoku", name: "Sudoku", emoji: "🔟", desc: "Preenche sem repetir linhas, colunas e quadrados.", min: 1, max: 1,
+  init: () => { const g = sdBase(), f = g.map(() => true); sh([...Array(81).keys()]).slice(0, 42).forEach(x => { g[x] = 0; f[x] = false; }); return {g, f, sel: null, win: null}; },
+  move(s, m) {
+    if (s.win != null) return null; const t = String(m)[0], x = +String(m).slice(1), n = cl(s);
+    if (t === "s") { if (!(x >= 0 && x < 81) || s.f[x]) return null; n.sel = x; return n; }
+    if (t === "d" && s.sel != null && x >= 0 && x <= 9) { n.g[s.sel] = x; if (sdOk(n.g)) n.win = 0; return n; }
+    return null;
+  },
+  html: s => bar(s.win === 0 ? "🎉 Sudoku resolvido!" : s.sel == null ? "Toca numa casa vazia e escolhe o número." : "Escolhe o número (✖ apaga).") +
+    grid(9, s.g.map((v, x) => btn("s" + x, v || "", `${s.f[x] ? "fx" : "us"}${s.sel === x ? " sel" : ""}${x % 9 % 3 === 2 && x % 9 < 8 ? " br" : ""}${((x / 9) | 0) % 3 === 2 && x < 72 ? " bb" : ""}`, s.win != null)), "sd") +
+    row([1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => btn("d" + k, k, "sm2", s.win != null || s.sel == null)).join("") + btn("d0", "✖", "sm2", s.win != null || s.sel == null))
+};
+
+const flappy = {id: "flappy", name: "Natal Voador", emoji: "🎅", desc: "Toca para voar entre os canos.", min: 1, max: 1,
+  run(el) {
+    const c = mkCanvas(el, 320, 420, "Toca no ecrã (ou espaço) para voar."), x = c.x; let y, vy, pipes, pts, over;
+    const reset = () => { y = 200; vy = 0; pipes = []; pts = 0; over = false; c.score(0); };
+    const flap = () => { if (over) return reset(); vy = -300; };
+    const key = e => { if (e.code === "Space") { e.preventDefault(); flap(); } };
+    document.addEventListener("keydown", key); c.cv.onpointerdown = flap; reset();
+    const loop = raf(dt => {
+      if (!over) {
+        vy += 900 * dt; y += vy * dt;
+        if (!pipes.length || pipes[pipes.length - 1].x < 160) pipes.push({x: 340, g: 90 + R(190), p: false});
+        pipes.forEach(p => { p.x -= 120 * dt; if (!p.p && p.x < 40) { p.p = true; pts++; c.score(pts); } }); pipes = pipes.filter(p => p.x > -50);
+        if (y < 10 || y > 410 || pipes.some(p => p.x < 96 && p.x > 24 && (y < p.g + 14 || y > p.g + 106))) over = true;
+      }
+      x.clearRect(0, 0, 320, 420); x.fillStyle = "#2a9d8f"; pipes.forEach(p => { x.fillRect(p.x, 0, 40, p.g); x.fillRect(p.x, p.g + 120, 40, 420); });
+      x.font = "28px sans-serif"; x.textAlign = "left"; x.fillText("🎅", 64, y + 10);
+      if (over) msg(x, "Fim! Toca para recomeçar", 320, 420);
+    });
+    return {stop() { loop.stop(); document.removeEventListener("keydown", key); }};
+  }};
+
+const SL = ["🍒", "🔔", "⭐", "🎁", "🎄", "7️⃣"];
+const slots = {id: "slots", name: "Slots de Natal", emoji: "🎰", desc: "Chega a 100 moedas antes de ficares sem nada.", min: 1, max: 1,
+  init: () => ({r: ["🍒", "🔔", "⭐"], coins: 20, spins: 0, last: "", win: null}),
+  move(s, m) {
+    if (m !== "spin" || s.win != null) return null; const n = cl(s); n.coins--; n.spins++; n.r = [SL[R(6)], SL[R(6)], SL[R(6)]];
+    const [a, b, c] = n.r; let g = 0;
+    if (a === b && b === c) g = a === "7️⃣" ? 50 : 20; else if (a === b || b === c || a === c) g = 3;
+    n.coins += g; n.last = g ? `+${g} moedas!` : "Sem sorte…"; if (n.coins >= 100) n.win = 0; else if (n.coins <= 0) n.win = -1; return n;
+  },
+  html: s => bar(s.win === 0 ? "🎉 Jackpot! Chegaste às 100 moedas!" : s.win === -1 ? "💀 Ficaste sem moedas." : `Moedas: ${s.coins}`) + `<p class="gs" style="font-size:2.4rem">${s.r.join(" ")}</p>` + bar(s.last) + row(btn("spin", "🎰 Rodar (1 moeda)", "wide", s.win != null)) + bar(`Jogadas: ${s.spins}`)
+};
+
+const makeQuiz = (id, name, emoji, desc, Q) => ({id, name, emoji, desc, min: 1, max: 1,
+  init: () => ({o: sh(Q.map((_, i) => i)).slice(0, 8), i: 0, sc: 0, a: null, win: null}),
+  move(s, m) {
+    const n = cl(s);
+    if (m === "n") { if (s.a == null) return null; n.a = null; n.i++; if (n.i >= n.o.length) n.win = 0; return n; }
+    const k = +m; if (s.a != null || s.win != null || !(k >= 0 && k < 4)) return null; n.a = k; if (k === Q[s.o[s.i]][2]) n.sc++; return n;
+  },
+  html: s => { if (s.win != null) return bar(`🎉 Acertaste ${s.sc} de ${s.o.length}!`); const q = Q[s.o[s.i]];
+    return bar(`Pergunta ${s.i + 1}/${s.o.length} · ${s.sc} pontos`) + bar(esc(q[0])) +
+      q[1].map((t, k) => `<p>${btn(k, (s.a != null ? (k === q[2] ? "✅ " : k === s.a ? "❌ " : "") : "") + esc(t), "wide full", s.a != null)}</p>`).join("") + (s.a != null ? row(btn("n", "Seguinte →", "wide")) : ""); }
+});
+const quizcg = makeQuiz("quizcg", "Quiz de Cultura Geral", "🧠", "Testa o que sabes do mundo.", [
+  ["Qual é a capital de Portugal?", ["Porto", "Lisboa", "Coimbra", "Faro"], 1], ["Qual é o maior oceano?", ["Atlântico", "Pacífico", "Índico", "Ártico"], 1],
+  ["Quantos continentes existem?", ["5", "6", "7", "8"], 2], ["Quem escreveu Os Lusíadas?", ["Camões", "Pessoa", "Saramago", "Eça de Queirós"], 0],
+  ["Qual o planeta mais perto do Sol?", ["Vénus", "Mercúrio", "Terra", "Marte"], 1], ["Qual é o maior rio da Península Ibérica?", ["Tejo", "Douro", "Ebro", "Guadiana"], 0],
+  ["Quantos lados tem um hexágono?", ["5", "6", "7", "8"], 1], ["Em que ano foi o 25 de Abril?", ["1964", "1974", "1984", "1976"], 1],
+  ["Qual é o maior animal terrestre?", ["Elefante", "Girafa", "Hipopótamo", "Rinoceronte"], 0], ["Qual é a capital de França?", ["Lyon", "Marselha", "Paris", "Nice"], 2]]);
+const quizano = makeQuiz("quizano", "Quiz de Ano Novo", "🎆", "Tudo sobre a passagem de ano.", [
+  ["Em que dia começa o ano novo?", ["31 de dezembro", "1 de janeiro", "6 de janeiro", "25 de dezembro"], 1], ["Quantas passas se comem à meia-noite?", ["6", "10", "12", "24"], 2],
+  ["Que bebida se usa para o brinde?", ["Champanhe", "Leite", "Sumo de laranja", "Chá"], 0], ["Em que cidade desce a famosa bola na Times Square?", ["Londres", "Nova Iorque", "Paris", "Sydney"], 1],
+  ["Quantos meses tem um ano?", ["10", "11", "12", "13"], 2], ["Quantos segundos tem a contagem decrescente tradicional?", ["5", "10", "30", "60"], 1],
+  ["Em que país tocam 108 badaladas de sino na passagem de ano?", ["Japão", "Brasil", "Índia", "Egito"], 0]]);
+
+export const META = {
+  "2048": {sc: s => s.sc}, quiz: {sc: s => s.sc}, quizcg: {sc: s => s.sc}, quizano: {sc: s => s.sc}, matematica: {sc: s => s.sc}, slots: {sc: s => s.coins},
+  memoria: {sc: s => s.tries, low: true}, adivinha: {sc: s => s.win === 0 ? s.g : null, low: true},
+  puzzle15: {sc: s => s.win === 0 ? s.mv : null, low: true}, luzes: {sc: s => s.win === 0 ? s.mv : null, low: true}, hanoi: {sc: s => s.win === 0 ? s.mv : null, low: true}, inunda: {sc: s => s.win === 0 ? s.mv : null, low: true},
+  forca: {sc: s => s.win === 0 ? 7 - s.bad : null}, termo: {sc: s => s.win === 0 ? 7 - s.g.length : null},
+  minas: {sc: s => s.win === 0 ? 1 : null, sum: true}, blackjack: {sc: s => s.win === 0 ? 1 : null, sum: true}, sudoku: {sc: s => s.win === 0 ? 1 : null, sum: true}
+};
+
 export const GAMES = [
   mnk("galo", "Jogo do Galo", "❌", "Três em linha.", 3, 3, 3, false, ["❌", "⭕"]),
   mnk("quatro", "Quatro em Linha", "🔴", "Deixa cair as peças.", 7, 6, 4, true, ["🔴", "🟡"]),
   mnk("cinco", "Cinco em Linha", "⚫", "Gomoku num tabuleiro 15×15.", 15, 15, 5, false, ["⚫", "⚪"]),
   reversi, damas, nim, ppt, pig, memoria, cobras, adivinha, forca, mancala, corrida, caixas, quizfam,
-  snake, breakout, pong, apanha, runner, simon, toupeira, g2048, minas, quiz, puzzle, luzes, blackjack, hanoi, inunda, mat
+  snake, breakout, pong, apanha, runner, simon, toupeira, g2048, minas, quiz, puzzle, luzes, blackjack, hanoi, inunda, mat, hex, termo, sudoku, flappy, slots, quizcg, quizano
 ];
