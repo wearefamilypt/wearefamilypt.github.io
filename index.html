@@ -98,6 +98,16 @@ nav.tabs button .ti{margin-right:5px}
 .gb.hxc{width:28px;height:28px;aspect-ratio:auto;font-size:.8rem;border-radius:50%;flex:0 0 28px}.hx{display:flex;flex-direction:column;align-items:flex-start;margin:0 auto;width:fit-content;max-width:100%;overflow-x:auto}
 .gg.sd{gap:0;max-width:380px}.gg.sd .gb{border-radius:0;font-size:1rem}.gg.sd .gb.br{border-right:2px solid #333}.gg.sd .gb.bb{border-bottom:2px solid #333}.gb.fx{background:#e6ebe6;font-weight:700}.gb.us{color:#1d4ed8}
 .gg.tm{max-width:300px}
+.nset summary{cursor:pointer;margin:6px 0}
+.tcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.th{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tb{font-size:.75rem;background:#eef1ee;border-radius:99px;padding:2px 8px;white-space:nowrap}
+.chip{display:inline-block;background:#eef1ee;border-radius:99px;padding:2px 10px;margin:2px 4px 2px 0;font-size:.82rem}
+.tbanner{background:#fff3cd;color:#664d03;border-radius:10px;padding:10px 12px;margin:8px 0;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.bracket{display:flex;gap:10px;overflow-x:auto;margin:10px 0;padding-bottom:4px}.round{min-width:150px;flex:1}
+.match{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:6px 0;background:#fafbfa}
+.match .p{display:flex;justify-content:space-between;font-size:.88rem}.match .w{font-weight:700;color:var(--berry)}
+.tact{display:flex;gap:6px;flex-wrap:wrap}
 .rooms{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .rooms button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer}
 .rooms button[aria-pressed=true]{background:var(--pine);color:#fff;border-color:var(--pine)}
@@ -245,9 +255,14 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
         <div id="rkMine"></div>
       </div>
       <div id="gTour" hidden>
-        <p class="hint">Torneios de eliminatórias (2 a 8 jogadores) nos jogos online de 2 pessoas. Quem cria o torneio tem de manter o site aberto para as rondas avançarem.</p>
-        <div class="row"><select id="tGame"></select><input id="tName" maxlength="40" placeholder="Nome do torneio"><button class="btn" id="btnTour" type="button" style="flex:0 0 auto">Criar</button></div>
-        <div id="tList" style="margin-top:12px"></div>
+        <div id="tMine"></div>
+        <details class="nset" id="tNew"><summary><b>➕ Criar torneio</b></summary>
+          <p class="hint">Eliminatórias de 2 a 8 jogadores num jogo online de 2 pessoas. Quem cria tem de manter o site aberto para as rondas avançarem.</p>
+          <label for="tGame">Jogo</label><select id="tGame"></select>
+          <label for="tName">Nome do torneio</label><input id="tName" maxlength="40" placeholder="Torneio de Natal">
+          <p><button class="btn" id="btnTour" type="button">Criar torneio</button></p>
+        </details>
+        <div id="tList"></div>
       </div>
       <div id="gPlay" hidden>
         <p><button class="btn ghost small" id="gBack" type="button">← Voltar</button> <b id="gTitle"></b></p>
@@ -264,7 +279,7 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
         <label>Quem entra?</label><div id="gPeople"></div>
         <p><button class="btn small" id="btnGroupCreate" type="button">Criar grupo</button> <button class="btn del" id="btnGroupCancel" type="button">Cancelar</button></p>
       </div>
-      <p class="hint" id="roomHint"></p>
+      <p class="hint"><span id="roomHint"></span> <button class="btn ghost small" id="btnMute" type="button" hidden></button></p>
       <div class="chat" id="chatBox" aria-live="polite"></div>
       <div class="prev" id="cPrev" hidden><img id="cPrevImg" alt="Pré-visualização"><span id="cPrevTxt"></span><button class="btn del" id="cClear" type="button">Remover imagem</button></div>
       <div class="send">
@@ -273,13 +288,22 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
         <input id="cText" maxlength="500" placeholder="Escreve uma mensagem…" autocomplete="off">
         <button class="btn" id="btnChat">Enviar</button>
       </div>
-      <p class="hint" style="margin:12px 0 0"><button class="btn ghost small" id="btnNotif" type="button"></button> As notificações chegam com o site ou a app abertos em segundo plano.</p>
+      <details class="nset" style="margin-top:12px"><summary><b>🔔 Notificações</b></summary>
+        <p><button class="btn ghost small" id="btnNotif" type="button"></button> <button class="btn ghost small" id="btnNotifTest" type="button">Testar</button></p>
+        <label class="chk"><input type="checkbox" data-pref="geral"> Chat de todos</label>
+        <label class="chk"><input type="checkbox" data-pref="dm"> Conversas privadas e grupos</label>
+        <label class="chk"><input type="checkbox" data-pref="jogos"> Jogos e torneios (é a tua vez)</label>
+        <label class="chk"><input type="checkbox" data-pref="news"> Novidades da família</label>
+        <label class="chk"><input type="checkbox" data-pref="vib"> Vibrar</label>
+        <p class="hint">Chegam com o site ou a app abertos em segundo plano. Para silenciar só uma conversa, abre-a e usa «Silenciar».</p>
+      </details>
     </section>
 
     <section class="card" data-sec="admin" hidden>
       <h2>Administração</h2>
       <h3>Aspeto do site</h3>
       <div class="row"><div style="flex:0 0 90px"><label for="sEmoji">Ícone</label><input id="sEmoji" maxlength="4" placeholder="🎄"></div><div><label for="sName">Nome no topo</label><input id="sName" maxlength="40" placeholder="Festas em Família"></div></div>
+      <label class="chk"><input type="checkbox" id="sFest" checked> Mostrar festividades (Convite, Presença, Prendas e Pratos)</label>
       <p><button class="btn" id="btnSite" type="button">Guardar aspeto</button></p>
 
       <h3>Festividades</h3>
@@ -411,13 +435,23 @@ function openTab(n) {
 }
 $("tabs").onclick = e => { const b = e.target.closest("button[data-tab]"); if (b) openTab(b.dataset.tab); };
 
+let siteFest = true, noFest = false, festInit = false;
+const festVisible = () => siteFest && evList.length > 0 && !noFest;
+function applyFest() {
+  const v = festVisible();
+  ["convite", "presenca", "pratos"].forEach(t => { document.querySelector(`#tabs [data-tab=${t}]`).hidden = !v; });
+  $("tabPrendas").hidden = !(v && evList.find(e => e.id === cur)?.gifts);
+  $("evsw").hidden = !(siteFest && evList.length > 0);
+}
 function setEvent(id) {
-  cur = id; const ev = evList.find(e => e.id === id), s = document.body.style;
-  document.querySelectorAll("#evsw button").forEach(b => b.setAttribute("aria-pressed", b.dataset.ev === id));
-  s.setProperty("--pine", ev?.color || "#14352a"); s.setProperty("--berry", ev?.accent || "#a8263c");
-  s.backgroundImage = ev?.bg ? `linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),url("${ev.bg}")` : "none";
+  if (id === "none") { noFest = true; lsSet("fest", "none"); cur = null; }
+  else { noFest = false; cur = id; if (id) lsSet("fest", id); }
+  const ev = evList.find(e => e.id === cur), s = document.body.style, v = festVisible();
+  document.querySelectorAll("#evsw button").forEach(b => b.setAttribute("aria-pressed", b.dataset.ev === (noFest ? "none" : cur)));
+  s.setProperty("--pine", (v && ev?.color) || "#14352a"); s.setProperty("--berry", (v && ev?.accent) || "#a8263c");
+  s.backgroundImage = v && ev?.bg ? `linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),url("${ev.bg}")` : "none";
   s.backgroundSize = "cover"; s.backgroundPosition = "center"; s.backgroundAttachment = "fixed";
-  $("tabPrendas").hidden = !ev?.gifts;
+  applyFest();
   const sel = document.querySelector("#tabs [aria-selected=true]");
   if (!sel || sel.hidden) openTab("noticias");
   filled.r = false; showEvent(); renderRsvps(); renderDishes();
@@ -425,17 +459,15 @@ function setEvent(id) {
 $("evsw").onclick = e => { const b = e.target.closest("button[data-ev]"); if (b) setEvent(b.dataset.ev); };
 
 function renderEvents() {
+  if (!festInit) { festInit = true; const f = lsGet("fest"); noFest = f === "none"; if (f && f !== "none" && evList.some(e => e.id === f)) cur = f; }
   evList.sort((a, b) => (a.order || 0) - (b.order || 0));
   if (!evList.some(e => e.id === cur)) cur = evList[0]?.id || null;
-  $("evsw").innerHTML = evList.map(e => `<button data-ev="${esc(e.id)}" aria-pressed="${e.id === cur}">${esc(e.emoji || "🎉")} ${esc(e.name)}</button>`).join("");
+  $("evsw").innerHTML = evList.map(e => `<button data-ev="${esc(e.id)}" aria-pressed="${!noFest && e.id === cur}">${esc(e.emoji || "🎉")} ${esc(e.name)}</button>`).join("") + (evList.length ? `<button data-ev="none" aria-pressed="${noFest}">🚫 Nenhuma</button>` : "");
   const keep = pendingSelect || $("aEv").value; pendingSelect = null;
   $("aEv").innerHTML = '<option value="">— escolher —</option>' + evList.map(e => `<option value="${esc(e.id)}">${esc(e.emoji || "")} ${esc(e.name)}</option>`).join("");
   $("aEv").value = evList.some(e => e.id === keep) ? keep : "";
   fillAdmin();
-  const has = evList.length > 0;
-  $("evsw").hidden = !has;
-  ["convite", "presenca", "pratos"].forEach(t => document.querySelector(`#tabs [data-tab=${t}]`).hidden = !has);
-  setEvent(cur);
+  setEvent(noFest ? "none" : cur);
 }
 
 // ---------- Dados em tempo real ----------
@@ -461,8 +493,12 @@ function listen() {
     renderRooms(); updateBadges();
   });
   watchRooms(watch);
-  watch(query(collection(db, "news"), orderBy("createdAt", "desc"), limit(20)), s => { newsPosts = snap(s); renderNews(); });
-  watch(query(collection(db, "gameRooms"), orderBy("createdAt", "desc"), limit(30)), s => { gRoomsList = snap(s); renderGRooms(); runAdvance(); });
+  watch(query(collection(db, "news"), orderBy("createdAt", "desc"), limit(20)), s => {
+    newsPosts = snap(s);
+    if (primed.n) s.docChanges().forEach(c => { const n = c.doc.data(); if (c.type === "added" && !c.doc.metadata.hasPendingWrites && Date.now() - ms(n) < 120000) notify("📰 Novidade da família", n.title, "news"); });
+    primed.n = true; renderNews();
+  });
+  watch(query(collection(db, "gameRooms"), orderBy("createdAt", "desc"), limit(30)), s => { const old = gRoomsList; gRoomsList = snap(s); gameNotes(old); renderGRooms(); runAdvance(); });
   watch(query(collection(db, "tournaments"), orderBy("createdAt", "desc"), limit(10)), s => { tours = snap(s); renderTours(); runAdvance(); });
   loadGames().then(() => { renderGRooms(); renderTours(); runAdvance(); });
   loadWorld();
@@ -551,26 +587,51 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const LR = r => +lsGet("lr:" + myMail() + ":" + r) || 0;
 const dmId = other => [myMail(), other].sort().join("__");
 const chatOpen = () => !document.hidden && document.querySelector("#tabs [aria-selected=true]").dataset.tab === "chat";
-function resetChat() { stopGame(); worldAt = 0; dmSub?.(); dmSub = null; room = "geral"; groupMsgs = null; dmMsgs = null; dms = {}; people = []; primed = {}; }
+function resetChat() { stopGame(); worldAt = 0; saves = {}; festInit = false; dmSub?.(); dmSub = null; room = "geral"; groupMsgs = null; dmMsgs = null; dms = {}; people = []; primed = {}; }
 
 const unreadGroup = () => (groupMsgs || []).filter(m => m.uid !== user.uid && ms(m) > LR("geral")).length;
 const unreadDm = id => { const d = dms[id]; return d && d.lastFrom !== myMail() && ms({createdAt: d.last}) > LR(id) ? 1 : 0; };
 function updateBadges() {
   const n = unreadGroup() + Object.keys(dms).reduce((a, k) => a + unreadDm(k), 0);
   $("chatDot").hidden = !n; $("chatDot").textContent = n;
+  try { if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (e) { /* sem suporte */ }
   document.title = (n ? `(${n}) ` : "") + siteName;
 }
 
-function notify(title, body, tag) {
-  if (!document.hidden && chatOpen() && room === tag) return;
+const prefs = () => { let p = {}; try { p = JSON.parse(lsGet("prefs:" + myMail()) || "{}"); } catch (e) { p = {}; } return {geral: true, dm: true, jogos: true, news: true, vib: true, ...p, mute: p.mute || []}; };
+const setPref = (k, v) => { const p = prefs(); p[k] = v; lsSet("prefs:" + myMail(), JSON.stringify(p)); };
+const syncPrefs = () => { const p = prefs(); document.querySelectorAll("[data-pref]").forEach(cb => { cb.checked = p[cb.dataset.pref] !== false; cb.onchange = () => setPref(cb.dataset.pref, cb.checked); }); };
+function showNote(title, body, tag) {
   toast((title + ": " + body).slice(0, 90));
+  if (prefs().vib !== false) navigator.vibrate?.(70);
   if ("Notification" in window && Notification.permission === "granted") {
     const opts = {body, icon: "icon-192.png", badge: "icon-192.png", tag};
     (navigator.serviceWorker ? navigator.serviceWorker.ready.then(r => r.showNotification(title, opts)) : Promise.reject())
-      .catch(() => { try { new Notification(title, opts); } catch {} });
+      .catch(() => { try { new Notification(title, opts); } catch (e) { /* sem suporte */ } });
   }
 }
+function notify(title, body, tag) {
+  const P = prefs(), cat = tag === "geral" ? "geral" : tag === "news" ? "news" : tag.startsWith("game_") ? "jogos" : "dm";
+  if (P[cat] === false || P.mute.includes(tag)) return;
+  if (!document.hidden && ((chatOpen() && room === tag) || (tag.startsWith("game_") && gCur?.id === tag.slice(5)))) return;
+  showNote(title, body, tag);
+}
+$("btnNotifTest").onclick = () => { if (Notification.permission !== "granted") toast("Ativa primeiro as notificações."); showNote("Teste 🎉", "As notificações estão a funcionar.", "teste"); };
+$("btnMute").onclick = () => { const p = prefs(); p.mute = p.mute.includes(room) ? p.mute.filter(x => x !== room) : [...p.mute, room]; lsSet("prefs:" + myMail(), JSON.stringify(p)); renderRooms(); toast(p.mute.includes(room) ? "Conversa silenciada." : "Avisos ativados."); };
+// avisos de jogos: é a tua vez / tens um jogo de torneio
+function gameNotes(old) {
+  if (!primed.r) { primed.r = true; return; }
+  gRoomsList.forEach(r => {
+    if (!r.uids?.includes(user.uid) || !r.state) return;
+    const idx = r.players.findIndex(p => p.uid === user.uid), st = JSON.parse(r.state), prev = old.find(x => x.id === r.id), pst = prev?.state ? JSON.parse(prev.state) : null;
+    const gname = GAMES?.find(g => g.id === r.game)?.name || "Jogo", other = r.players.filter(p => p.uid !== user.uid).map(p => p.name).join(", ");
+    if (!prev) { if (r.host !== user.uid && Date.now() - ms(r) < 120000) notify("🏆 Torneio", `Tens um jogo de ${gname} contra ${other}`, "game_" + r.id); return; }
+    if (st.win == null && st.turn === idx && (!pst || pst.turn !== idx)) notify("🎮 É a tua vez", `${gname} · ${other}`, "game_" + r.id);
+  });
+}
+
 function notifBtn() {
+  syncPrefs();
   const b = $("btnNotif");
   if (!("Notification" in window)) { b.hidden = true; return; }
   const p = Notification.permission;
@@ -604,6 +665,7 @@ function renderRooms() {
     : room === "geral" ? "Conversa de todos."
     : d?.isGroup ? `Grupo «${d.name}» · ${d.members.map(m => m === myMail() ? "tu" : nameOf(m, d).split(" ")[0]).join(", ")}`
     : "Conversa privada com " + nameOf(d ? d.members.find(m => m !== myMail()) : o, d) + ": só vocês dois a veem.";
+  const mb = $("btnMute"); mb.hidden = room === "none"; mb.textContent = prefs().mute.includes(room) ? "🔔 Ativar avisos" : "🔕 Silenciar";
 }
 
 $("btnNewGroup").onclick = () => {
@@ -842,12 +904,13 @@ async function loadWorld() {
 }
 
 // ---------- Jogos ----------
-let GAMES = null, MOD = null, gRoomsList = [], gSub = null, gRun = null, gCur = null, gRunInfo = null, scores = [], tours = [], recorded = new Set(), advancing = false;
+let GAMES = null, MOD = null, gRoomsList = [], gSub = null, gRun = null, gCur = null, gRunInfo = null, saves = {}, saveT = null, pendingSave = null, scores = [], tours = [], recorded = new Set(), advancing = false;
 const BOLHAS = {id: "bolhas", name: "Bubble Shooter", emoji: "🫧", desc: "Rebenta bolhas da mesma cor.", min: 1, max: 1, run: el => {
   el.innerHTML = '<p class="gs">Pontos: <b id="bScore">0</b></p><canvas id="bCv" style="display:block;margin:0 auto;width:100%;max-width:320px;aspect-ratio:320/460;background:#0f2a45;border-radius:12px;touch-action:none"></canvas>';
   return startGame($("bCv"), s => { $("bScore").textContent = s; if (MOD && MOD.hooks.s) MOD.hooks.s(s); });
 }};
 function stopGame() {
+  flushSave();
   if (gRunInfo && gRunInfo.best > 0 && user) addDoc(collection(db, "scores"), {game: gRunInfo.g.id, uid: user.uid, name: myName(), mode: "solo", v: gRunInfo.best, createdAt: serverTimestamp()}).catch(() => {});
   gRunInfo = null; if (MOD) MOD.hooks.s = null;
   gSub?.(); gSub = null; gRun?.stop?.(); gRun = null; gCur = null;
@@ -861,21 +924,22 @@ async function loadGames() {
 async function showLobby() {
   stopGame(); setGT("lobby");
   if (!(await loadGames())) return;
+  await loadSaves();
   $("gCount").textContent = `${GAMES.length} jogos · ${GAMES.filter(g => g.max >= 2).length} para jogar online com a família`;
-  $("gCards").innerHTML = GAMES.map(g => `<div class="gcard"><b>${g.emoji} ${esc(g.name)}</b><small>${esc(g.desc)}</small><div>${g.min <= 1 ? `<button class="btn small" data-solo="${g.id}">Jogar</button> ` : ""}${g.max >= 2 ? `<button class="btn small" data-new="${g.id}">Sala online</button>` : ""}</div></div>`).join("");
+  $("gCards").innerHTML = GAMES.map(g => `<div class="gcard"><b>${g.emoji} ${esc(g.name)}</b><small>${esc(g.desc)}</small><div>${g.min <= 1 ? (saves[g.id] ? `<button class="btn small" data-cont="${g.id}">▶ Continuar</button> <button class="btn ghost small" data-solo="${g.id}">Novo</button> ` : `<button class="btn small" data-solo="${g.id}">Jogar</button> `) : ""}${g.max >= 2 ? `<button class="btn small" data-new="${g.id}">Sala online</button>` : ""}</div></div>`).join("");
   renderGRooms();
 }
 $("gCards").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
-  const g = GAMES.find(x => x.id === (b.dataset.solo || b.dataset.new)); if (!g) return;
-  if (b.dataset.solo) playLocal(g); else createRoom(g);
+  const g = GAMES.find(x => x.id === (b.dataset.solo || b.dataset.new || b.dataset.cont)); if (!g) return;
+  if (b.dataset.cont) playLocal(g, true); else if (b.dataset.solo) playLocal(g); else createRoom(g);
 };
 $("gBack").onclick = () => showLobby();
 
-function playLocal(g) {
+function playLocal(g, cont) {
   stopGame(); showPlay(); $("gTitle").textContent = g.emoji + " " + g.name;
   if (g.run) { gRunInfo = {g, best: 0}; MOD.hooks.s = v => { if (v > gRunInfo.best) gRunInfo.best = v; }; gRun = g.run($("gArea")); return; }
-  gCur = {g, mode: "local", i: 0, s: g.init(1)}; drawLocal();
+  gCur = {g, mode: "local", i: 0, s: cont && saves[g.id] ? JSON.parse(saves[g.id].state) : g.init(1)}; drawLocal();
 }
 const drawLocal = () => { $("gArea").innerHTML = gCur.g.html(gCur.s, 0, ["Tu"]) + '<p style="text-align:center"><button class="btn small" data-again>↻ Recomeçar</button></p>'; };
 function gMove(m) {
@@ -883,7 +947,7 @@ function gMove(m) {
   const n = c.g.move(c.s, m, c.i); if (!n) return;
   if (c.mode === "local" && n.win != null && c.s.win == null) recordSolo(c.g, n);
   c.s = n;
-  if (c.mode === "local") drawLocal();
+  if (c.mode === "local") { if (n.win != null) clearSave(c.g); else saveSoon(c.g, n); drawLocal(); }
   else updateDoc(doc(db, "gameRooms", c.id), {state: JSON.stringify(n)}).catch(e => toast("Erro: " + (e.code || "")));
 }
 $("gArea").onclick = e => {
@@ -891,7 +955,7 @@ $("gArea").onclick = e => {
   const c = gCur;
   if ("start" in b.dataset && c.mode === "online") return updateDoc(doc(db, "gameRooms", c.id), {status: "playing", state: JSON.stringify(c.g.init(c.r.players.length))});
   if ("again" in b.dataset) {
-    if (c.mode === "local") { c.s = c.g.init(1); drawLocal(); }
+    if (c.mode === "local") { clearSave(c.g); c.s = c.g.init(1); drawLocal(); }
     else updateDoc(doc(db, "gameRooms", c.id), {state: JSON.stringify(c.g.init(c.r.players.length)), round: increment(1)});
     return;
   }
@@ -971,11 +1035,12 @@ function applySite(d) {
   const em = [...(d?.emoji || "🎄")].slice(0, 2).join("");
   $("siteTitle").textContent = em + " " + siteName; document.title = siteName;
   $("sName").value = d?.name || ""; $("sEmoji").value = d?.emoji || "";
+  const f = d?.fest !== false; $("sFest").checked = f; if (f !== siteFest) { siteFest = f; if (user) renderEvents(); }
   const ic = document.querySelector("link[rel=icon]");
   if (ic) ic.href = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">${esc(em)}</text></svg>`);
 }
 getDoc(doc(db, "config", "site")).then(s => applySite(s.exists() ? s.data() : null)).catch(() => {});
-$("btnSite").onclick = () => run(() => setDoc(doc(db, "config", "site"), {name: $("sName").value.trim().slice(0, 40), emoji: [...$("sEmoji").value.trim()].slice(0, 2).join("")}), "Aspeto guardado");
+$("btnSite").onclick = () => run(() => setDoc(doc(db, "config", "site"), {name: $("sName").value.trim().slice(0, 40), emoji: [...$("sEmoji").value.trim()].slice(0, 2).join(""), fest: $("sFest").checked}), "Aspeto guardado");
 
 // ---------- Resultados, rankings e torneios ----------
 function setGT(k) {
@@ -1027,21 +1092,48 @@ function renderRank() {
 }
 
 // ----- torneios (eliminatórias; o anfitrião faz avançar as rondas) -----
+async function loadSaves() {
+  try { saves = {}; (await getDocs(query(collection(db, "saves"), where("uid", "==", user.uid)))).docs.forEach(d => { saves[d.data().game] = d.data(); }); } catch (e) { console.error(e); }
+}
+function saveSoon(g, s) { pendingSave = {g, s}; clearTimeout(saveT); saveT = setTimeout(flushSave, 1200); }
+function flushSave() {
+  clearTimeout(saveT); const p = pendingSave; pendingSave = null; if (!p || !user) return;
+  saves[p.g.id] = {game: p.g.id, state: JSON.stringify(p.s)};
+  setDoc(doc(db, "saves", user.uid + "_" + p.g.id), {uid: user.uid, game: p.g.id, state: JSON.stringify(p.s), updatedAt: serverTimestamp()}).catch(() => {});
+}
+function clearSave(g) {
+  pendingSave = null; clearTimeout(saveT);
+  if (saves[g.id] && user) { delete saves[g.id]; deleteDoc(doc(db, "saves", user.uid + "_" + g.id)).catch(() => {}); }
+}
+
 const nameOfP = p => esc(p?.name || "—");
+const TBADGE = {open: "🟢 Inscrições abertas", running: "🔴 A decorrer", done: "🏁 Terminado"};
+function matchHtml(m) {
+  const line = (p, won) => `<div class="p${won ? " w" : ""}"><span>${nameOfP(p)}</span><span>${won ? "🏅" : ""}</span></div>`;
+  const mine = m.a.uid === user.uid || m.b?.uid === user.uid;
+  return `<div class="match">${line(m.a, m.w === m.a.uid)}${line(m.b, !!m.b && m.w === m.b.uid)}${m.b ? "" : "<small>passa direto</small>"}${!m.w && m.room && mine ? `<button class="btn small" data-troom="${m.room}" style="margin-top:6px;width:100%">▶ Jogar</button>` : ""}</div>`;
+}
+function tourCard(t) {
+  const g = GAMES.find(x => x.id === t.game), me = t.uids.includes(user.uid), rds = t.rounds || [];
+  const bracket = rds.length ? `<div class="bracket">${rds.map((rd, k) => `<div class="round"><small>${rd.matches.length === 1 ? "🏆 Final" : "Ronda " + (k + 1)}</small>${rd.matches.map(matchHtml).join("")}</div>`).join("")}</div>` : "";
+  return `<div class="tcard"><div class="th"><b>🏆 ${esc(t.name)}</b><span class="tb">${TBADGE[t.status] || ""}</span></div>
+    <p class="hint" style="margin:2px 0 8px">${g ? g.emoji + " " + esc(g.name) : ""} · ${t.players.length}/8 jogadores · criado por ${esc(t.players[0]?.name || "")}</p>
+    <div>${t.players.map(p => `<span class="chip">${esc(p.name)}</span>`).join("")}</div>
+    ${t.champion ? `<div class="tbanner">🥇 Campeão: <b>${esc(t.champion.name)}</b></div>` : ""}${bracket}
+    <div class="tact">${t.status === "open" && !me && t.players.length < 8 ? `<button class="btn small" data-tjoin="${t.id}">Entrar</button>` : ""}${t.status === "open" && t.host === user.uid ? `<button class="btn small" data-tstart="${t.id}"${t.players.length < 2 ? " disabled" : ""}>Começar torneio</button>` : ""}${t.host === user.uid || isAdmin ? `<button class="btn del" data-tdel="${t.id}">🗑 Apagar</button>` : ""}</div></div>`;
+}
 function renderTours() {
   if (!GAMES) return;
   $("tGame").innerHTML = GAMES.filter(g => g.min === 2 && g.max === 2 && !g.run).map(g => `<option value="${g.id}">${g.emoji} ${esc(g.name)}</option>`).join("");
-  $("tList").innerHTML = tours.length ? tours.map(t => {
-    const g = GAMES.find(x => x.id === t.game), me = t.uids.includes(user.uid);
-    const rounds = (t.rounds || []).map((rd, k) => `<small>Ronda ${k + 1}</small><ul class="list">${rd.matches.map(m => {
-      const mine = m.a.uid === user.uid || m.b?.uid === user.uid;
-      return `<li><span>${nameOfP(m.a)} vs ${nameOfP(m.b)}${m.w ? ` → 🏅 ${esc(m.w === m.a.uid ? m.a.name : m.b.name)}` : ""}</span>${!m.w && m.room && mine ? `<button class="btn small" data-troom="${m.room}">Jogar</button>` : ""}</li>`; }).join("")}</ul>`).join("");
-    return `<div class="gcard" style="margin-bottom:10px"><b>🏆 ${esc(t.name)}</b> <small style="display:inline">${g ? g.emoji + " " + esc(g.name) : ""} · ${t.status === "open" ? "inscrições abertas" : t.status === "running" ? "a decorrer" : "terminado"}</small><p>${t.players.map(p => esc(p.name)).join(", ")}</p>${t.champion ? `<p class="gs">🥇 Campeão: ${esc(t.champion.name)}</p>` : ""}${rounds}<div>${t.status === "open" && !me && t.players.length < 8 ? `<button class="btn small" data-tjoin="${t.id}">Entrar</button> ` : ""}${t.status === "open" && t.host === user.uid && t.players.length >= 2 ? `<button class="btn small" data-tstart="${t.id}">Começar</button> ` : ""}${t.host === user.uid || isAdmin ? `<button class="btn del" data-tdel="${t.id}">🗑</button>` : ""}</div></div>`;
-  }).join("") : '<p class="hint">Ainda não há torneios. Cria o primeiro!</p>';
+  const mineList = [];
+  tours.filter(t => t.status === "running").forEach(t => { const rd = (t.rounds || [])[t.rounds.length - 1]; rd?.matches.forEach(m => { if (!m.w && m.room && (m.a.uid === user.uid || m.b?.uid === user.uid)) mineList.push({t, m}); }); });
+  $("tMine").innerHTML = mineList.map(({t, m}) => `<div class="tbanner"><span>⚔️ <b>${esc(t.name)}</b>: jogo contra ${esc(m.a.uid === user.uid ? m.b.name : m.a.name)}</span><button class="btn small" data-troom="${m.room}">▶ Jogar</button></div>`).join("");
+  const grp = (title, st) => { const l = tours.filter(t => t.status === st); return l.length ? `<h3>${title}</h3>` + l.map(tourCard).join("") : ""; };
+  $("tList").innerHTML = tours.length ? grp("🔴 A decorrer", "running") + grp("🟢 Inscrições abertas", "open") + grp("🏁 Terminados", "done") : '<p class="hint">Ainda não há torneios. Abre «Criar torneio» e convida a família!</p>';
 }
 $("btnTour").onclick = () => {
   const name = $("tName").value.trim(), g = $("tGame").value; if (!name || !g) return toast("Dá um nome ao torneio e escolhe um jogo.");
-  run(async () => { await addDoc(collection(db, "tournaments"), {name, game: g, host: user.uid, status: "open", players: [{uid: user.uid, name: myName()}], uids: [user.uid], rounds: [], champion: null, createdAt: serverTimestamp()}); $("tName").value = ""; }, "Torneio criado");
+  run(async () => { await addDoc(collection(db, "tournaments"), {name, game: g, host: user.uid, status: "open", players: [{uid: user.uid, name: myName()}], uids: [user.uid], rounds: [], champion: null, createdAt: serverTimestamp()}); $("tName").value = ""; $("tNew").open = false; }, "Torneio criado");
 };
 $("tList").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
