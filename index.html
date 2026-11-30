@@ -59,8 +59,12 @@ textarea{min-height:110px;resize:vertical}
 .login .btn{background:var(--snow);color:var(--pine);font-size:1.05rem;padding:12px 22px}
 .warn{background:#fff3cd;color:#664d03;border-radius:10px;padding:12px 14px;margin-bottom:14px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--snow);color:var(--ink);padding:10px 18px;border-radius:10px;box-shadow:0 6px 24px #0006;z-index:9}
-body.guest #tabs button:not([data-tab=chat]),body.guest #evsw,body.guest #btnNewGroup{display:none}
-.post{border-bottom:1px solid var(--line);padding:12px 0}.post:last-child{border:0}.post h3{margin:0 0 2px}.post small{color:var(--mute)}
+body.guest #tabs button:not([data-tab=chat]):not([data-tab=eu]),body.guest #evsw,body.guest #btnNewGroup,body.guest #btnNewChat{display:none}
+.post{background:#fff;border:1px solid var(--line);border-left:5px solid var(--berry);border-radius:12px;padding:12px 14px;margin:12px 0;box-shadow:0 1px 3px #0001}
+.post.w{border-left-color:var(--pine2)}.post h3{margin:0 0 4px}.post small{color:var(--mute)}
+.src{display:inline-block;background:#eef1ee;border-radius:99px;padding:1px 9px;font-size:.72rem;font-weight:700;color:var(--ink);margin-right:6px}
+.sech{font-family:Fraunces,Georgia,serif;font-size:1.25rem;margin:22px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+.dimg{display:block;max-width:140px;border-radius:8px;margin-top:4px}
 .pimg{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:10px;margin:8px 0}.nw a{color:var(--ink)}
 .gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .gcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}.gcard small{display:block;color:var(--mute);margin:2px 0 8px;font-size:.8rem}
@@ -108,6 +112,18 @@ nav.tabs button .ti{margin-right:5px}
 .match{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:6px 0;background:#fafbfa}
 .match .p{display:flex;justify-content:space-between;font-size:.88rem}.match .w{font-weight:700;color:var(--berry)}
 .tact{display:flex;gap:6px;flex-wrap:wrap}
+.av{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--pine2);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 40px;vertical-align:middle}
+.av.s{width:20px;height:20px;flex-basis:20px;font-size:.65rem}.av.l{width:72px;height:72px;flex-basis:72px;font-size:1.6rem}
+.citem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:10px 4px;cursor:pointer;color:var(--ink)}
+.citem .cm{flex:1;min-width:0;display:flex;flex-direction:column}.citem small{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.citem .ct{font-size:.72rem;color:var(--mute);display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.chhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}.chti{flex:1;min-width:0;display:flex;flex-direction:column}.chti small{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbox{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-top:10px}.gi{position:relative}
+.gth{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:zoom-in;display:block}
+.gi .x{position:absolute;top:2px;right:2px;background:#000a;color:#fff;border:0;border-radius:50%;width:22px;height:22px;cursor:pointer}
+.mplay{width:100%;border:0;border-radius:12px;margin:10px 0}
+.ordl li{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .rooms{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .rooms button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer}
 .rooms button[aria-pressed=true]{background:var(--pine);color:#fff;border-color:var(--pine)}
@@ -181,19 +197,22 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
     <div class="evsw" id="evsw"></div>
     <nav class="tabs" role="tablist" id="tabs">
       <button role="tab" data-tab="noticias" aria-selected="true"><span class="ti">📰</span><span class="tl">Notícias</span></button>
+      <button role="tab" data-tab="chat" aria-selected="false"><span class="ti">💬</span><span class="tl">Chat</span><span class="dot" id="chatDot" hidden></span></button>
+      <button role="tab" data-tab="jogos" aria-selected="false"><span class="ti">🎮</span><span class="tl">Jogos</span></button>
+      <button role="tab" data-tab="musica" aria-selected="false"><span class="ti">🎵</span><span class="tl">Música</span></button>
+      <button role="tab" data-tab="galeria" aria-selected="false"><span class="ti">🖼️</span><span class="tl">Galeria</span></button>
       <button role="tab" data-tab="convite" aria-selected="false"><span class="ti">💌</span><span class="tl">Convite</span></button>
       <button role="tab" data-tab="presenca" aria-selected="false"><span class="ti">✅</span><span class="tl">Presença</span></button>
       <button role="tab" data-tab="prendas" aria-selected="false" id="tabPrendas"><span class="ti">🎁</span><span class="tl">Prendas</span></button>
       <button role="tab" data-tab="pratos" aria-selected="false"><span class="ti">🍽️</span><span class="tl">Pratos</span></button>
-      <button role="tab" data-tab="jogos" aria-selected="false"><span class="ti">🎮</span><span class="tl">Jogos</span></button>
-      <button role="tab" data-tab="chat" aria-selected="false"><span class="ti">💬</span><span class="tl">Chat</span><span class="dot" id="chatDot" hidden></span></button>
+      <button role="tab" data-tab="eu" aria-selected="false"><span class="ti">👤</span><span class="tl">Eu</span></button>
       <button role="tab" data-tab="admin" aria-selected="false" id="tabAdmin" hidden><span class="ti">⚙️</span><span class="tl">Admin</span></button>
     </nav>
 
     <section class="card" data-sec="noticias">
-      <h2>📰 Novidades da família</h2>
+      <h2 class="sech" style="margin-top:0">📰 Novidades da família</h2>
       <div id="nFam"></div>
-      <h2 style="margin-top:22px">🌍 Notícias do dia</h2>
+      <h2 class="sech">🌍 Notícias do dia</h2>
       <div id="nWorld" class="nw"><p class="hint">A carregar…</p></div>
     </section>
 
@@ -214,6 +233,7 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
         <div><label for="rGuests">Quantas pessoas (contigo)?</label><input id="rGuests" type="number" min="1" max="20" value="1"></div>
         <div><label for="rNotes">Restrições alimentares / notas</label><input id="rNotes" maxlength="200"></div>
       </div>
+      <div id="rOthers"></div>
       <p><button class="btn" id="btnRsvp">Guardar resposta</button></p>
       <h3>Quem já respondeu</h3>
       <div class="stats" id="rStats"></div>
@@ -232,9 +252,11 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
     <section class="card" data-sec="pratos" hidden>
       <h2>O que cada um leva</h2>
       <p class="hint">Regista o prato ou bebida que vais levar, para não haver três bolos-rei iguais.</p>
-      <div class="row">
+      <div class="pbox">
         <input id="dText" maxlength="80" placeholder="Ex.: Bacalhau com todos">
-        <button class="btn" id="btnDish" style="flex:0 0 auto">Adicionar</button>
+        <input id="dLink" type="url" placeholder="Link da receita (opcional)" style="margin-top:6px">
+        <label>Foto do prato (opcional): <span id="dImgSt"></span></label><input id="dFile" type="file" accept="image/*">
+        <p><button class="btn" id="btnDish" style="margin-top:6px">Adicionar</button></p>
       </div>
       <ul class="list" id="dList" style="margin-top:12px"></ul>
     </section>
@@ -270,33 +292,61 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
       </div>
     </section>
 
+    <section class="card" data-sec="eu" hidden>
+      <h2>👤 Eu</h2>
+      <div class="chhead"><span id="meAv"></span><div class="chti"><b id="meEmail"></b><small id="meRole"></small></div></div>
+      <label for="meName">O meu nome</label><input id="meName" maxlength="40">
+      <label>Foto de perfil</label><input id="mePhotoFile" type="file" accept="image/*"><button class="btn del" id="mePhotoClear" type="button" style="margin-top:6px">Remover foto</button>
+      <p><button class="btn" id="btnMe" type="button">Guardar</button> <button class="btn ghost small" id="btnMeOut" type="button">Terminar sessão</button></p>
+    </section>
+
+    <section class="card" data-sec="musica" hidden><div id="lib_musica"></div></section>
+    <section class="card" data-sec="galeria" hidden><div id="lib_galeria"></div></section>
+
     <section class="card" data-sec="chat" hidden>
-      <h2>Chat</h2>
-      <div class="rooms" id="rooms"></div>
-      <button class="btn ghost small" id="btnNewGroup" type="button">➕ Novo grupo</button>
-      <div id="gNew" hidden style="background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0">
-        <label for="gName">Nome do grupo</label><input id="gName" maxlength="40">
-        <label>Quem entra?</label><div id="gPeople"></div>
-        <p><button class="btn small" id="btnGroupCreate" type="button">Criar grupo</button> <button class="btn del" id="btnGroupCancel" type="button">Cancelar</button></p>
+      <div id="chList">
+        <div class="row" style="align-items:center;margin-bottom:6px"><h2 style="flex:1 1 auto;margin:0">💬 Conversas</h2><button class="btn small" id="btnNewChat" type="button" style="flex:0 0 auto">➕ Conversa</button><button class="btn small" id="btnNewGroup" type="button" style="flex:0 0 auto">👥 Grupo</button></div>
+        <div class="pbox" id="nChat" hidden><b>Falar com…</b><div id="nPeople"></div></div>
+        <div class="pbox" id="gNew" hidden>
+          <label for="gName">Nome do grupo</label><input id="gName" maxlength="40">
+          <label>Quem entra?</label><div id="gPeople"></div>
+          <p><button class="btn small" id="btnGroupCreate" type="button">Criar grupo</button> <button class="btn del" id="btnGroupCancel" type="button">Cancelar</button></p>
+        </div>
+        <div id="clist"></div>
+        <details class="nset" style="margin-top:12px"><summary><b>🔔 Notificações</b></summary>
+          <p><button class="btn ghost small" id="btnNotif" type="button"></button> <button class="btn ghost small" id="btnNotifTest" type="button">Testar</button></p>
+          <label class="chk"><input type="checkbox" data-pref="geral"> Chat de todos</label>
+          <label class="chk"><input type="checkbox" data-pref="dm"> Conversas privadas e grupos</label>
+          <label class="chk"><input type="checkbox" data-pref="jogos"> Jogos e torneios (é a tua vez)</label>
+          <label class="chk"><input type="checkbox" data-pref="news"> Novidades da família</label>
+          <label class="chk"><input type="checkbox" data-pref="vib"> Vibrar</label>
+          <p class="hint">Chegam com o site ou a app abertos (mesmo em segundo plano). Para silenciar só uma conversa, abre-a e usa 🔕.</p>
+        </details>
       </div>
-      <p class="hint"><span id="roomHint"></span> <button class="btn ghost small" id="btnMute" type="button" hidden></button></p>
-      <div class="chat" id="chatBox" aria-live="polite"></div>
-      <div class="prev" id="cPrev" hidden><img id="cPrevImg" alt="Pré-visualização"><span id="cPrevTxt"></span><button class="btn del" id="cClear" type="button">Remover imagem</button></div>
-      <div class="send">
-        <label class="btn attach" for="cFile" title="Enviar imagem">📷</label>
-        <input type="file" id="cFile" accept="image/*" hidden>
-        <input id="cText" maxlength="500" placeholder="Escreve uma mensagem…" autocomplete="off">
-        <button class="btn" id="btnChat">Enviar</button>
+      <div id="chView" hidden>
+        <div class="chhead">
+          <button class="btn ghost small" id="chBack" type="button">←</button><span id="chAv"></span>
+          <div class="chti"><b id="chName"></b><small id="roomHint"></small></div>
+          <button class="btn ghost small" id="btnMute" type="button" hidden></button>
+          <button class="btn ghost small" id="btnGManage" type="button" hidden>⚙</button>
+        </div>
+        <div class="pbox" id="gManage" hidden>
+          <b>Gerir grupo</b>
+          <div id="gmAdminBox"><label for="gmName">Nome</label><input id="gmName" maxlength="40"></div>
+          <label>Foto do grupo: <span id="gmSt"></span></label><input id="gmFile" type="file" accept="image/*">
+          <div id="gmAdminBox2"><label class="chk"><input type="checkbox" id="gmPerm"> Todos os membros podem mudar a foto</label>
+          <label>Administradores do grupo</label><div id="gmAdmins"></div></div>
+          <p><button class="btn small" id="gmSave" type="button">Guardar</button> <button class="btn del" id="gmClose" type="button">Fechar</button></p>
+        </div>
+        <div class="chat" id="chatBox" aria-live="polite"></div>
+        <div class="prev" id="cPrev" hidden><img id="cPrevImg" alt="Pré-visualização"><span id="cPrevTxt"></span><button class="btn del" id="cClear" type="button">Remover imagem</button></div>
+        <div class="send">
+          <label class="btn attach" for="cFile" title="Enviar imagem">📷</label>
+          <input type="file" id="cFile" accept="image/*" hidden>
+          <input id="cText" maxlength="500" placeholder="Escreve uma mensagem…" autocomplete="off">
+          <button class="btn" id="btnChat">Enviar</button>
+        </div>
       </div>
-      <details class="nset" style="margin-top:12px"><summary><b>🔔 Notificações</b></summary>
-        <p><button class="btn ghost small" id="btnNotif" type="button"></button> <button class="btn ghost small" id="btnNotifTest" type="button">Testar</button></p>
-        <label class="chk"><input type="checkbox" data-pref="geral"> Chat de todos</label>
-        <label class="chk"><input type="checkbox" data-pref="dm"> Conversas privadas e grupos</label>
-        <label class="chk"><input type="checkbox" data-pref="jogos"> Jogos e torneios (é a tua vez)</label>
-        <label class="chk"><input type="checkbox" data-pref="news"> Novidades da família</label>
-        <label class="chk"><input type="checkbox" data-pref="vib"> Vibrar</label>
-        <p class="hint">Chegam com o site ou a app abertos em segundo plano. Para silenciar só uma conversa, abre-a e usa «Silenciar».</p>
-      </details>
     </section>
 
     <section class="card" data-sec="admin" hidden>
@@ -304,6 +354,12 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
       <h3>Aspeto do site</h3>
       <div class="row"><div style="flex:0 0 90px"><label for="sEmoji">Ícone</label><input id="sEmoji" maxlength="4" placeholder="🎄"></div><div><label for="sName">Nome no topo</label><input id="sName" maxlength="40" placeholder="Festas em Família"></div></div>
       <label class="chk"><input type="checkbox" id="sFest" checked> Mostrar festividades (Convite, Presença, Prendas e Pratos)</label>
+      <b>Tema quando nenhuma festividade está selecionada</b>
+      <div class="row"><div><label for="sColor">Cor do fundo</label><input id="sColor" type="color" value="#14352a"></div><div><label for="sAccent">Cor de destaque</label><input id="sAccent" type="color" value="#a8263c"></div></div>
+      <label>Imagem de fundo: <span id="sBgSt"></span></label><input id="sBgFile" type="file" accept="image/*"><button class="btn del" id="sBgClear" type="button" style="margin-top:6px">Remover fundo</button>
+      <label>Imagem do chat «Todos»: <span id="sGpSt"></span></label><input id="sGroupFile" type="file" accept="image/*">
+      <b style="display:block;margin-top:14px">Ordem dos separadores</b>
+      <ul class="list ordl" id="ordList"></ul>
       <p><button class="btn" id="btnSite" type="button">Guardar aspeto</button></p>
 
       <h3>Festividades</h3>
@@ -317,7 +373,7 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
         <label for="aMsg">Mensagem para a família</label><textarea id="aMsg" maxlength="800"></textarea>
         <div class="row"><div><label for="aColor">Cor do fundo</label><input id="aColor" type="color" value="#14352a"></div><div><label for="aAccent">Cor de destaque</label><input id="aAccent" type="color" value="#a8263c"></div></div>
         <label>Imagem de fundo: <span id="aBgSt"></span></label><input id="aBgFile" type="file" accept="image/*"><button class="btn del" id="aBgClear" type="button" style="margin-top:6px">Remover fundo</button>
-        <label>Imagem de capa: <span id="aCoverSt"></span></label><input id="aCoverFile" type="file" accept="image/*"><button class="btn del" id="aCoverClear" type="button" style="margin-top:6px">Remover capa</button>
+        <label>Imagem do convite (aparece no topo do Convite): <span id="aCoverSt"></span></label><input id="aCoverFile" type="file" accept="image/*"><button class="btn del" id="aCoverClear" type="button" style="margin-top:6px">Remover imagem do convite</button>
         <label class="chk"><input type="checkbox" id="aGifts"> Tem lista de prendas</label>
         <p><button class="btn" id="btnEvent" type="button">Guardar</button> <button class="btn del" id="btnEvDel" type="button">Apagar festividade</button></p>
       </div>
@@ -448,12 +504,12 @@ function setEvent(id) {
   else { noFest = false; cur = id; if (id) lsSet("fest", id); }
   const ev = evList.find(e => e.id === cur), s = document.body.style, v = festVisible();
   document.querySelectorAll("#evsw button").forEach(b => b.setAttribute("aria-pressed", b.dataset.ev === (noFest ? "none" : cur)));
-  s.setProperty("--pine", (v && ev?.color) || "#14352a"); s.setProperty("--berry", (v && ev?.accent) || "#a8263c");
-  s.backgroundImage = v && ev?.bg ? `linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),url("${ev.bg}")` : "none";
+  s.setProperty("--pine", (v ? ev?.color : siteTheme.color) || "#14352a"); s.setProperty("--berry", (v ? ev?.accent : siteTheme.accent) || "#a8263c");
+  const bgi = v ? ev?.bg : siteTheme.bg; s.backgroundImage = bgi ? `linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),url("${bgi}")` : "none";
   s.backgroundSize = "cover"; s.backgroundPosition = "center"; s.backgroundAttachment = "fixed";
   applyFest();
   const sel = document.querySelector("#tabs [aria-selected=true]");
-  if (!sel || sel.hidden) openTab("noticias");
+  if (!sel || sel.hidden) openTab(homeTab());
   filled.r = false; showEvent(); renderRsvps(); renderDishes();
 }
 $("evsw").onclick = e => { const b = e.target.closest("button[data-ev]"); if (b) setEvent(b.dataset.ev); };
@@ -480,13 +536,14 @@ function listen() {
   watch(collection(db, "dishes"), s => { data.dishes = snap(s); renderDishes(); });
   notifBtn(); pushSetup();
   if (lsGet("lr:" + myMail() + ":geral") === null) lsSet("lr:" + myMail() + ":geral", Date.now());
-  setDoc(doc(db, "profiles", myMail()), {email: myMail(), name: user.displayName || user.email, photo: user.photoURL || "", uid: user.uid, guest: false, seen: serverTimestamp()}, {merge: true}).catch(console.error);
+  loadProfile();
   watch(collection(db, "profiles"), s => { people = s.docs.map(d => d.data()).filter(x => x.email !== myMail()); renderRooms(); });
   watch(query(collection(db, "messages"), orderBy("createdAt", "desc"), limit(50)), s => {
     groupMsgs = snap(s).reverse();
+    const prevMax = lastMs.g || 0; lastMs.g = Math.max(prevMax, 0, ...groupMsgs.map(ms));
     if (primed.g) s.docChanges().forEach(c => {
       const m = c.doc.data();
-      if (c.type === "added" && m.uid !== user.uid && !c.doc.metadata.hasPendingWrites && Date.now() - ms(m) < 120000) notify("Chat de todos", `${m.name}: ${m.text || "📷 Imagem"}`, "geral");
+      if (c.type === "added" && m.uid !== user.uid && !c.doc.metadata.hasPendingWrites && ms(m) > prevMax) notify("Chat de todos", `${m.name}: ${m.text || "📷 Imagem"}`, "geral");
     });
     primed.g = true;
     if (room === "geral") renderChat();
@@ -495,12 +552,14 @@ function listen() {
   watchRooms(watch);
   watch(query(collection(db, "news"), orderBy("createdAt", "desc"), limit(20)), s => {
     newsPosts = snap(s);
-    if (primed.n) s.docChanges().forEach(c => { const n = c.doc.data(); if (c.type === "added" && !c.doc.metadata.hasPendingWrites && Date.now() - ms(n) < 120000) notify("📰 Novidade da família", n.title, "news"); });
+    const prevN = lastMs.n || 0; lastMs.n = Math.max(prevN, 0, ...newsPosts.map(ms));
+    if (primed.n) s.docChanges().forEach(c => { const n = c.doc.data(); if (c.type === "added" && !c.doc.metadata.hasPendingWrites && ms(n) > prevN) notify("📰 Novidade da família", n.title, "news"); });
     primed.n = true; renderNews();
   });
   watch(query(collection(db, "gameRooms"), orderBy("createdAt", "desc"), limit(30)), s => { const old = gRoomsList; gRoomsList = snap(s); gameNotes(old); renderGRooms(); runAdvance(); });
   watch(query(collection(db, "tournaments"), orderBy("createdAt", "desc"), limit(10)), s => { tours = snap(s); renderTours(); runAdvance(); });
   loadGames().then(() => { renderGRooms(); renderTours(); runAdvance(); });
+  ["musica", "galeria"].forEach(k => watchLib(k, watch));
   loadWorld();
   if (isAdmin) {
     watch(collection(db, "admins"), s => showAdmins(s.docs.map(d => d.id)));
@@ -559,10 +618,10 @@ function renderRsvps() {
   if (!data.rsvps) return;
   const list = data.rsvps.filter(r => r.event === cur);
   const me = list.find(r => r.uid === user.uid);
-  if (!filled.r) { filled.r = true; $("rStatus").value = me?.status || "sim"; $("rGuests").value = me?.guests || 1; $("rNotes").value = me?.notes || ""; }
+  if (!filled.r) { filled.r = true; $("rStatus").value = me?.status || "sim"; $("rGuests").value = me?.guests || 1; $("rNotes").value = me?.notes || ""; drawOthers(me?.others); }
   const pessoas = list.filter(r => r.status === "sim").reduce((n, r) => n + (r.guests || 1), 0);
   $("rStats").innerHTML = `<div><b>${pessoas}</b>pessoas confirmadas</div><div><b>${list.filter(r=>r.status==="talvez").length}</b>talvez</div><div><b>${list.filter(r=>r.status==="nao").length}</b>não vêm</div>`;
-  $("rList").innerHTML = list.length ? list.map(r => `<li><span>${esc(r.name)} ${r.status==="sim"?`(${r.guests})`:""}${r.notes?`<small>${esc(r.notes)}</small>`:""}</span><span><span class="pill ${r.status}">${STATUS[r.status]}</span> ${delBtn("rsvps", r.id)}</span></li>`).join("") : "<li>Ainda ninguém respondeu.</li>";
+  $("rList").innerHTML = list.length ? list.map(r => `<li><span>${esc(r.name)} ${r.status==="sim"?`(${r.guests})`:""}${r.others?.length ? `<small>Com: ${r.others.map(esc).join(", ")}</small>` : ""}${r.notes?`<small>${esc(r.notes)}</small>`:""}</span><span><span class="pill ${r.status}">${STATUS[r.status]}</span> ${delBtn("rsvps", r.id)}</span></li>`).join("") : "<li>Ainda ninguém respondeu.</li>";
 }
 
 function renderWishes() {
@@ -575,19 +634,20 @@ function renderWishes() {
 function renderDishes() {
   if (!data.dishes) return;
   const list = data.dishes.filter(d => d.event === cur).sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
-  $("dList").innerHTML = list.length ? list.map(d => `<li><span>${esc(d.text)}<small>${esc(d.name)}</small></span>${(d.uid===user.uid||isAdmin)?`<button class="btn del" data-del="dishes" data-id="${esc(d.id)}">Remover</button>`:""}</li>`).join("") : "<li>Ainda não há pratos registados.</li>";
+  $("dList").innerHTML = list.length ? list.map(d => `<li><span>${esc(d.text)}${/^https?:\/\//.test(d.link || "") ? ` <a href="${esc(d.link)}" target="_blank" rel="noopener">🔗 link</a>` : ""}<small>${esc(d.name)}</small>${d.image && d.image.startsWith("data:image/") ? `<img class="dimg zm" loading="lazy" src="${d.image}" alt="">` : ""}</span>${(d.uid===user.uid||isAdmin)?`<button class="btn del" data-del="dishes" data-id="${esc(d.id)}">Remover</button>`:""}</li>`).join("") : "<li>Ainda não há pratos registados.</li>";
 }
 
 // ---------- Chat (todos + privados) ----------
-let room = "geral", groupMsgs = null, dmMsgs = null, dms = {}, people = [], dmSub = null, primed = {}, pendingImg = null;
+let room = "geral", groupMsgs = null, dmMsgs = null, dms = {}, people = [], dmSub = null, primed = {}, pendingImg = null, lastMs = {}, prof = {name: "", photo: ""}, sitePhoto = "";
 const myMail = () => user.email.toLowerCase();
 const ms = m => m.createdAt?.toMillis ? m.createdAt.toMillis() : Date.now();
 const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const LR = r => +lsGet("lr:" + myMail() + ":" + r) || 0;
 const dmId = other => [myMail(), other].sort().join("__");
+const viewingRoom = () => chatOpen() && !$("chView").hidden;
 const chatOpen = () => !document.hidden && document.querySelector("#tabs [aria-selected=true]").dataset.tab === "chat";
-function resetChat() { stopGame(); worldAt = 0; saves = {}; festInit = false; dmSub?.(); dmSub = null; room = "geral"; groupMsgs = null; dmMsgs = null; dms = {}; people = []; primed = {}; }
+function resetChat() { stopGame(); worldAt = 0; saves = {}; festInit = false; lastMs = {}; $("chView").hidden = true; $("chList").hidden = false; ["musica", "galeria"].forEach(k => { libS[k].unsub?.(); libS[k] = {all: {}, open: null, items: [], unsub: null, form: false, play: ""}; }); dmSub?.(); dmSub = null; room = "geral"; groupMsgs = null; dmMsgs = null; dms = {}; people = []; primed = {}; }
 
 const unreadGroup = () => (groupMsgs || []).filter(m => m.uid !== user.uid && ms(m) > LR("geral")).length;
 const unreadDm = id => { const d = dms[id]; return d && d.lastFrom !== myMail() && ms({createdAt: d.last}) > LR(id) ? 1 : 0; };
@@ -606,26 +666,27 @@ function showNote(title, body, tag) {
   if (prefs().vib !== false) navigator.vibrate?.(70);
   if ("Notification" in window && Notification.permission === "granted") {
     const opts = {body, icon: "icon-192.png", badge: "icon-192.png", tag};
-    (navigator.serviceWorker ? navigator.serviceWorker.ready.then(r => r.showNotification(title, opts)) : Promise.reject())
+    (navigator.serviceWorker ? Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(no, 1500))]).then(r => r.showNotification(title, opts)) : Promise.reject())
       .catch(() => { try { new Notification(title, opts); } catch (e) { /* sem suporte */ } });
   }
 }
 function notify(title, body, tag) {
   const P = prefs(), cat = tag === "geral" ? "geral" : tag === "news" ? "news" : tag.startsWith("game_") ? "jogos" : "dm";
   if (P[cat] === false || P.mute.includes(tag)) return;
-  if (!document.hidden && ((chatOpen() && room === tag) || (tag.startsWith("game_") && gCur?.id === tag.slice(5)))) return;
+  if (!document.hidden && ((viewingRoom() && room === tag) || (tag.startsWith("game_") && gCur?.id === tag.slice(5)))) return;
   showNote(title, body, tag);
 }
-$("btnNotifTest").onclick = () => { if (Notification.permission !== "granted") toast("Ativa primeiro as notificações."); showNote("Teste 🎉", "As notificações estão a funcionar.", "teste"); };
-$("btnMute").onclick = () => { const p = prefs(); p.mute = p.mute.includes(room) ? p.mute.filter(x => x !== room) : [...p.mute, room]; lsSet("prefs:" + myMail(), JSON.stringify(p)); renderRooms(); toast(p.mute.includes(room) ? "Conversa silenciada." : "Avisos ativados."); };
+$("btnNotifTest").onclick = () => { const pm = "Notification" in window ? Notification.permission : "não suportado"; if (pm !== "granted") toast("Notificações: " + pm + ". Ativa-as e permite no navegador."); showNote("Teste 🎉", "As notificações estão a funcionar.", "teste"); };
+$("btnMute").onclick = () => { const p = prefs(); p.mute = p.mute.includes(room) ? p.mute.filter(x => x !== room) : [...p.mute, room]; lsSet("prefs:" + myMail(), JSON.stringify(p)); renderHeader(); toast(p.mute.includes(room) ? "Conversa silenciada." : "Avisos ativados."); };
 // avisos de jogos: é a tua vez / tens um jogo de torneio
 function gameNotes(old) {
+  const prevR = lastMs.r || 0; lastMs.r = Math.max(prevR, 0, ...gRoomsList.map(ms));
   if (!primed.r) { primed.r = true; return; }
   gRoomsList.forEach(r => {
     if (!r.uids?.includes(user.uid) || !r.state) return;
     const idx = r.players.findIndex(p => p.uid === user.uid), st = JSON.parse(r.state), prev = old.find(x => x.id === r.id), pst = prev?.state ? JSON.parse(prev.state) : null;
     const gname = GAMES?.find(g => g.id === r.game)?.name || "Jogo", other = r.players.filter(p => p.uid !== user.uid).map(p => p.name).join(", ");
-    if (!prev) { if (r.host !== user.uid && Date.now() - ms(r) < 120000) notify("🏆 Torneio", `Tens um jogo de ${gname} contra ${other}`, "game_" + r.id); return; }
+    if (!prev) { if (r.host !== user.uid && ms(r) > prevR) notify("🏆 Torneio", `Tens um jogo de ${gname} contra ${other}`, "game_" + r.id); return; }
     if (st.win == null && st.turn === idx && (!pst || pst.turn !== idx)) notify("🎮 É a tua vez", `${gname} · ${other}`, "game_" + r.id);
   });
 }
@@ -649,24 +710,58 @@ async function pushSetup() {
   } catch (e) { console.error("push:", e); }
 }
 
+const avatar = (photo, name, cls = "") => photo && /^(data:image\/|https:\/\/)/.test(photo) ? `<img class="av ${cls}" src="${esc(photo)}" alt="">` : `<span class="av ${cls}">${esc((String(name || "?").trim()[0] || "?").toUpperCase())}</span>`;
+const nameOfEmail = (e, d) => people.find(x => x.email === e)?.name || d?.names?.[e] || e;
+const tlabel = t => { if (!t) return ""; const d = new Date(t); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString("pt-PT", {hour: "2-digit", minute: "2-digit"}) : d.toLocaleDateString("pt-PT", {day: "2-digit", month: "2-digit"}); };
 function renderRooms() {
-  const g = unreadGroup(), nameOf = (e, d) => people.find(x => x.email === e)?.name || d?.names?.[e] || e;
-  const first = t => esc(String(t).split(" ")[0]);
-  const btn = (id, label, badge) => `<button data-room="${esc(id)}" aria-pressed="${room === id}">${label}${badge ? `<span class="dot">${badge}</span>` : ""}</button>`;
-  const groups = Object.entries(dms).filter(([, d]) => d.isGroup).sort((a, b) => a[1].name.localeCompare(b[1].name));
-  const items = isGuest
-    ? Object.entries(dms).filter(([, d]) => !d.isGroup).map(([id, d]) => [id, first(nameOf(d.members.find(m => m !== myMail()), d))])
-    : [...people].sort((a, b) => (a.name || "").localeCompare(b.name || "")).map(p => [dmId(p.email), first(p.name || p.email) + (p.guest ? " 🎫" : "")]);
-  $("rooms").innerHTML = (isGuest ? "" : btn("geral", "👨‍👩‍👧 Todos", g || "")) +
-    groups.map(([id, d]) => btn(id, "👥 " + esc(d.name), unreadDm(id) ? "•" : "")).join("") +
-    items.map(([id, label]) => btn(id, label, unreadDm(id) ? "•" : "")).join("");
-  const d = dms[room], o = room.split("__").find(x => x !== myMail());
-  $("roomHint").textContent = room === "none" ? (Object.keys(dms).length ? "Escolhe uma conversa." : "Ainda não tens conversas. Quando um membro da família falar contigo, aparece aqui.")
-    : room === "geral" ? "Conversa de todos."
-    : d?.isGroup ? `Grupo «${d.name}» · ${d.members.map(m => m === myMail() ? "tu" : nameOf(m, d).split(" ")[0]).join(", ")}`
-    : "Conversa privada com " + nameOf(d ? d.members.find(m => m !== myMail()) : o, d) + ": só vocês dois a veem.";
-  const mb = $("btnMute"); mb.hidden = room === "none"; mb.textContent = prefs().mute.includes(room) ? "🔔 Ativar avisos" : "🔕 Silenciar";
+  const items = [];
+  if (!isGuest) { const lm = groupMsgs?.[groupMsgs.length - 1]; items.push({id: "geral", name: "Todos", photo: sitePhoto, emoji: "👨‍👩‍👧", prev: lm ? `${lm.name}: ${lm.text || "📷 Foto"}` : "Conversa de todos", t: lm ? ms(lm) : 0, n: unreadGroup() || 0}); }
+  Object.entries(dms).forEach(([id, d]) => {
+    const t = ms({createdAt: d.last}), n = unreadDm(id) ? "•" : 0;
+    if (d.isGroup) items.push({id, name: d.name, photo: d.photo, prev: (d.lastName ? d.lastName + ": " : "") + (d.lastText || ""), t, n});
+    else { const o = d.members.find(m => m !== myMail()), p = people.find(x => x.email === o); items.push({id, name: nameOfEmail(o, d) + (p?.guest ? " 🎫" : ""), photo: p?.photo, prev: (d.lastFrom === myMail() ? "Tu: " : "") + (d.lastText || ""), t, n}); }
+  });
+  items.sort((a, b) => b.t - a.t);
+  $("clist").innerHTML = items.length ? items.map(it => `<button class="citem" data-room="${esc(it.id)}">${it.emoji && !it.photo ? `<span class="av">${it.emoji}</span>` : avatar(it.photo, it.name)}<span class="cm"><b>${esc(it.name)}</b><small>${esc(it.prev)}</small></span><span class="ct">${tlabel(it.t)}${it.n ? `<span class="dot">${it.n}</span>` : ""}</span></button>`).join("") : '<p class="hint">Ainda não tens conversas. Usa «➕ Conversa» ou «👥 Grupo».</p>';
+  renderHeader();
 }
+function renderHeader() {
+  if (room === "none" || $("chView").hidden) return;
+  const d = dms[room]; let name, photo, hint;
+  if (room === "geral") { name = "Todos"; photo = sitePhoto; hint = "Conversa de todos"; }
+  else if (d?.isGroup) { name = d.name; photo = d.photo; hint = d.members.map(m => m === myMail() ? "tu" : String(nameOfEmail(m, d)).split(" ")[0]).join(", "); }
+  else { const o = d ? d.members.find(m => m !== myMail()) : room.split("__").find(x => x !== myMail()); name = nameOfEmail(o, d); photo = people.find(x => x.email === o)?.photo; hint = "Conversa privada · só vocês dois a veem"; }
+  $("chName").textContent = name; $("chAv").innerHTML = avatar(photo, name); $("roomHint").textContent = hint;
+  const mu = prefs().mute.includes(room), mb = $("btnMute"); mb.hidden = false; mb.textContent = mu ? "🔔" : "🔕"; mb.title = mu ? "Ativar avisos" : "Silenciar";
+  $("btnGManage").hidden = !d?.isGroup;
+}
+$("btnNewChat").onclick = () => {
+  $("gNew").hidden = true;
+  $("nPeople").innerHTML = people.map(p => `<button class="citem" data-with="${esc(p.email)}">${avatar(p.photo, p.name)}<span class="cm"><b>${esc(p.name || p.email)}${p.guest ? " 🎫" : ""}</b></span></button>`).join("") || '<p class="hint">Ainda ninguém entrou no site.</p>';
+  $("nChat").hidden = !$("nChat").hidden;
+};
+$("nPeople").onclick = e => { const b = e.target.closest("[data-with]"); if (b) { $("nChat").hidden = true; openRoom(dmId(b.dataset.with)); } };
+$("chBack").onclick = () => { dmSub?.(); dmSub = null; room = "none"; $("chView").hidden = true; $("chList").hidden = false; $("gManage").hidden = true; renderRooms(); updateBadges(); };
+
+// gerir grupo (admins do grupo, foto por permissão)
+let gmPhoto;
+const isGAdmin = d => (d.admins || [d.createdBy]).includes(myMail());
+$("btnGManage").onclick = () => {
+  const d = dms[room]; if (!d?.isGroup) return; const adm = isGAdmin(d); gmPhoto = undefined; $("gmSt").textContent = "";
+  $("gmName").value = d.name; $("gmPerm").checked = d.photoPerm === "all";
+  $("gmAdminBox").hidden = !adm; $("gmAdminBox2").hidden = !adm; $("gmFile").hidden = !(adm || d.photoPerm === "all");
+  $("gmAdmins").innerHTML = d.members.map(m => `<label class="chk"><input type="checkbox" value="${esc(m)}"${(d.admins || [d.createdBy]).includes(m) ? " checked" : ""}> ${esc(nameOfEmail(m, d))}</label>`).join("");
+  $("gManage").hidden = false;
+};
+$("gmFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { gmPhoto = await shrink(f, 256, 40000); $("gmSt").textContent = "pronta (clica em Guardar)"; } catch (err) { toast("Imagem inválida."); } };
+$("gmClose").onclick = () => { $("gManage").hidden = true; };
+$("gmSave").onclick = () => {
+  const d = dms[room]; if (!d?.isGroup) return; const upd = {};
+  if (gmPhoto !== undefined) upd.photo = gmPhoto;
+  if (isGAdmin(d)) { upd.name = $("gmName").value.trim().slice(0, 40) || d.name; upd.photoPerm = $("gmPerm").checked ? "all" : "admins"; const ad = [...document.querySelectorAll("#gmAdmins input:checked")].map(i => i.value); upd.admins = ad.length ? ad : [myMail()]; }
+  $("gManage").hidden = true; if (!Object.keys(upd).length) return;
+  run(() => updateDoc(doc(db, "dmRooms", room), upd), "Grupo atualizado");
+};
 
 $("btnNewGroup").onclick = () => {
   $("gPeople").innerHTML = people.map(p => `<label class="chk"><input type="checkbox" value="${esc(p.email)}"> ${esc(p.name || p.email)}</label>`).join("") || '<p class="hint">Ainda ninguém além de ti entrou no site.</p>';
@@ -678,7 +773,7 @@ $("btnGroupCreate").onclick = async () => {
   if (!name || !picked.length) return toast("Dá um nome ao grupo e escolhe pelo menos uma pessoa.");
   const id = "g_" + doc(collection(db, "dmRooms")).id;
   try {
-    await setDoc(doc(db, "dmRooms", id), {isGroup: true, name, members: [myMail(), ...picked].sort(), createdBy: myMail(), last: serverTimestamp(), lastFrom: myMail(), lastName: user.displayName || user.email, lastText: "criou o grupo"});
+    await setDoc(doc(db, "dmRooms", id), {isGroup: true, name, members: [myMail(), ...picked].sort(), createdBy: myMail(), last: serverTimestamp(), lastFrom: myMail(), lastName: myName(), lastText: "criou o grupo", admins: [myMail()], photoPerm: "admins", photo: ""});
     $("gNew").hidden = true; openRoom(id);
   } catch (e) { console.error(e); toast("Erro ao criar grupo: " + (e.code || "")); }
 };
@@ -694,11 +789,11 @@ function renderChat() {
     const del = (mine || (isAdmin && room === "geral")) ? ` <button class="x" data-del="${room === "geral" ? "messages" : "dm"}" data-id="${esc(m.id)}" aria-label="Apagar mensagem">×</button>` : "";
     const vid = m.video && m.video.startsWith("https://firebasestorage.googleapis.com/") ? `<video src="${esc(m.video)}" controls preload="metadata" playsinline></video>` : "";
     const img = m.image && m.image.startsWith("data:image/") ? `<img class="zm" loading="lazy" decoding="async" src="${m.image}" alt="Imagem enviada">` : "";
-    return `<div class="msg${mine ? " me" : ""}"><small>${esc(m.name)} · ${t}${del}</small>${esc(m.text)}${img}${vid}</div>`;
+    return `<div class="msg${mine ? " me" : ""}"><small>${avatar(mine ? prof.photo : people.find(x => x.uid === m.uid)?.photo, m.name, "s")} ${esc(m.name)} · ${t}${del}</small>${esc(m.text)}${img}${vid}</div>`;
   }).join("") : '<p class="hint">Ainda não há mensagens. Diz olá! 👋</p>';
   if (near || changed) box.scrollTop = box.scrollHeight;
   box.dataset.room = room;
-  if (chatOpen() && msgs.length) { lsSet("lr:" + myMail() + ":" + room, ms(msgs[msgs.length - 1])); renderRooms(); updateBadges(); }
+  if (viewingRoom() && msgs.length) { lsSet("lr:" + myMail() + ":" + room, ms(msgs[msgs.length - 1])); renderRooms(); updateBadges(); }
 }
 
 function openRoom(id) {
@@ -706,9 +801,9 @@ function openRoom(id) {
   dmSub?.(); dmSub = null; room = id; dmMsgs = null;
   if (id !== "geral") dmSub = onSnapshot(query(collection(db, "dmRooms", id, "messages"), orderBy("createdAt", "desc"), limit(50)),
     s => { dmMsgs = snap(s).reverse(); renderChat(); }, e => { console.error(e); toast("Erro: " + (e.code || "")); });
-  $("chatBox").innerHTML = ""; renderRooms(); renderChat();
+  $("chatBox").innerHTML = ""; $("chList").hidden = true; $("chView").hidden = false; $("gManage").hidden = true; $("nChat").hidden = true; renderRooms(); renderChat();
 }
-$("rooms").onclick = e => { const b = e.target.closest("button[data-room]"); if (b) openRoom(b.dataset.room); };
+$("clist").onclick = e => { const b = e.target.closest("[data-room]"); if (b) openRoom(b.dataset.room); };
 document.addEventListener("visibilitychange", () => { if (user && !document.hidden) renderChat(); });
 
 // imagens (guardadas no Firestore) e vídeos (Firebase Storage)
@@ -746,7 +841,7 @@ async function send() {
   if (room === "none" || btn.disabled || (!text && !image && !video)) return;
   btn.disabled = true;
   try {
-    const msg = {uid: user.uid, name: user.displayName || user.email, text, createdAt: serverTimestamp()};
+    const msg = {uid: user.uid, name: myName(), text, createdAt: serverTimestamp()};
     if (image) msg.image = image;
     if (video) {
       const r = sRef(storage, `chat/${user.uid}/${Date.now()}-${video.name.replace(/[^\w.-]/g, "_")}`);
@@ -869,14 +964,13 @@ function watchRooms(watch) {
       if (c.type !== "removed" && d.lastFrom !== myMail() && !c.doc.metadata.hasPendingWrites) notify(d.isGroup ? d.name : (d.lastName || "Mensagem privada"), (d.isGroup ? d.lastName + ": " : "") + (d.lastText || ""), c.doc.id);
     });
     primed.d = true; renderRooms(); updateBadges();
-    if (isGuest && room === "none" && Object.keys(dms).length) openRoom(Object.keys(dms)[0]);
   });
 }
 
 function listenGuest() {
   const watch = (ref, fn) => unsubs.push(onSnapshot(ref, fn, e => console.error(e)));
   notifBtn(); pushSetup();
-  setDoc(doc(db, "profiles", myMail()), {email: myMail(), name: user.displayName || user.email, photo: user.photoURL || "", uid: user.uid, guest: true, seen: serverTimestamp()}, {merge: true}).catch(console.error);
+  loadProfile();
   watchRooms(watch);
 }
 
@@ -886,9 +980,10 @@ function showGuests(emails) {
 
 // ---------- Notícias ----------
 let newsPosts = [], worldAt = 0;
+const fmtDT = t => new Date(t).toLocaleString("pt-PT", {day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"});
 const FEEDS = [["RTP", "https://www.rtp.pt/noticias/rss"], ["Público", "https://feeds.feedburner.com/PublicoRSS"]];
 function renderNews() {
-  $("nFam").innerHTML = newsPosts.length ? newsPosts.map(n => `<article class="post"><h3>${esc(n.title)}</h3><small>${n.createdAt?.toDate ? n.createdAt.toDate().toLocaleDateString("pt-PT", {dateStyle: "long"}) : ""} · ${esc(n.author || "")}${isAdmin ? ` <button class="btn del" data-del="news" data-id="${esc(n.id)}">Apagar</button>` : ""}</small>${n.image && n.image.startsWith("data:image/") ? `<img class="pimg zm" loading="lazy" decoding="async" src="${n.image}" alt="">` : ""}<p style="white-space:pre-wrap;margin:6px 0 0">${esc(n.text)}</p></article>`).join("") : '<p class="hint">Ainda não há novidades. Os administradores podem publicar aqui.</p>';
+  $("nFam").innerHTML = newsPosts.length ? newsPosts.map(n => `<article class="post"><span class="src">Família</span><small>${n.createdAt?.toDate ? fmtDT(n.createdAt.toMillis()) : ""} · ${esc(n.author || "")}${isAdmin ? ` <button class="btn del" data-del="news" data-id="${esc(n.id)}">Apagar</button>` : ""}</small><h3>${esc(n.title)}</h3>${n.image && n.image.startsWith("data:image/") ? `<img class="pimg zm" loading="lazy" decoding="async" src="${n.image}" alt="">` : ""}<p style="white-space:pre-wrap;margin:6px 0 0">${esc(n.text)}</p></article>`).join("") : '<p class="hint">Ainda não há novidades. Os administradores podem publicar aqui.</p>';
 }
 async function loadWorld() {
   if (Date.now() - worldAt < 600000) return; worldAt = Date.now();
@@ -900,7 +995,7 @@ async function loadWorld() {
     } catch (e) { console.error(e); }
   }));
   const list = out.filter(n => /^https?:\/\//.test(n.link)).sort((a, b) => b.t - a.t).slice(0, 12);
-  $("nWorld").innerHTML = list.length ? list.map(n => `<article class="post">${/^https:\/\//.test(n.img) ? `<img class="pimg" src="${esc(n.img)}" alt="" loading="lazy">` : ""}<h3><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a></h3><small>${esc(n.src)}</small></article>`).join("") : '<p class="hint">Não foi possível carregar as notícias agora. Tenta mais tarde.</p>';
+  $("nWorld").innerHTML = list.length ? list.map(n => `<article class="post w"><span class="src">${esc(n.src)}</span><small>${n.t ? fmtDT(n.t) : "sem data"}</small>${/^https:\/\//.test(n.img) ? `<img class="pimg" src="${esc(n.img)}" alt="" loading="lazy">` : ""}<h3><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a></h3></article>`).join("") : '<p class="hint">Não foi possível carregar as notícias agora. Tenta mais tarde.</p>';
 }
 
 // ---------- Jogos ----------
@@ -1035,12 +1130,15 @@ function applySite(d) {
   const em = [...(d?.emoji || "🎄")].slice(0, 2).join("");
   $("siteTitle").textContent = em + " " + siteName; document.title = siteName;
   $("sName").value = d?.name || ""; $("sEmoji").value = d?.emoji || "";
-  const f = d?.fest !== false; $("sFest").checked = f; if (f !== siteFest) { siteFest = f; if (user) renderEvents(); }
+  siteTheme = {color: d?.color, accent: d?.accent, bg: d?.bg}; sBg = d?.bg || ""; sGroupPhoto = d?.groupPhoto || ""; sitePhoto = d?.groupPhoto || "";
+  $("sColor").value = d?.color || "#14352a"; $("sAccent").value = d?.accent || "#a8263c"; $("sBgSt").textContent = sBg ? "definido" : "nenhum"; $("sGpSt").textContent = sGroupPhoto ? "definida" : "nenhuma";
+  ordDraft = fullOrder(d?.order); renderOrd(); applyTabOrder(d?.order);
+  const f = d?.fest !== false; $("sFest").checked = f; siteFest = f; if (user) { renderEvents(); renderRooms(); }
   const ic = document.querySelector("link[rel=icon]");
   if (ic) ic.href = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">${esc(em)}</text></svg>`);
 }
 getDoc(doc(db, "config", "site")).then(s => applySite(s.exists() ? s.data() : null)).catch(() => {});
-$("btnSite").onclick = () => run(() => setDoc(doc(db, "config", "site"), {name: $("sName").value.trim().slice(0, 40), emoji: [...$("sEmoji").value.trim()].slice(0, 2).join(""), fest: $("sFest").checked}), "Aspeto guardado");
+$("btnSite").onclick = () => run(() => setDoc(doc(db, "config", "site"), {name: $("sName").value.trim().slice(0, 40), emoji: [...$("sEmoji").value.trim()].slice(0, 2).join(""), fest: $("sFest").checked, color: $("sColor").value, accent: $("sAccent").value, bg: sBg, groupPhoto: sGroupPhoto, order: ordDraft}), "Aspeto guardado");
 
 // ---------- Resultados, rankings e torneios ----------
 function setGT(k) {
@@ -1187,13 +1285,142 @@ $("lbShare").onclick = async () => {
   try { const b = await (await fetch($("lbImg").src)).blob(), f = new File([b], "foto.jpg", {type: b.type || "image/jpeg"}); if (navigator.canShare({files: [f]})) await navigator.share({files: [f]}); else toast("Partilha não suportada neste aparelho."); } catch (e) { /* cancelado */ }
 };
 
+// ---------- Perfil ("Eu") ----------
+async function loadProfile() {
+  const ref = doc(db, "profiles", myMail());
+  try {
+    const s = await getDoc(ref);
+    if (s.exists()) { prof = s.data(); await setDoc(ref, {uid: user.uid, guest: isGuest, seen: serverTimestamp()}, {merge: true}); }
+    else { prof = {name: user.displayName || user.email, photo: user.photoURL || ""}; await setDoc(ref, {email: myMail(), name: prof.name, photo: prof.photo, uid: user.uid, guest: isGuest, seen: serverTimestamp()}); }
+  } catch (e) { console.error(e); prof = {name: user.displayName || user.email, photo: ""}; }
+  renderMe(); renderRooms();
+}
+let mePhoto = null;
+function renderMe() {
+  $("meAv").innerHTML = avatar(mePhoto ?? prof.photo, prof.name, "l"); $("meEmail").textContent = myMail();
+  $("meRole").textContent = isAdmin ? "Administrador" : isGuest ? "Convidado" : "Membro da família";
+  if (document.activeElement !== $("meName")) $("meName").value = prof.name || "";
+}
+$("mePhotoFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { mePhoto = await shrink(f, 192, 40000); renderMe(); toast("Foto pronta: clica em Guardar."); } catch (err) { toast("Imagem inválida."); } };
+$("mePhotoClear").onclick = () => { mePhoto = ""; renderMe(); };
+$("btnMe").onclick = () => run(async () => {
+  const upd = {name: $("meName").value.trim().slice(0, 40) || prof.name}; if (mePhoto !== null) upd.photo = mePhoto;
+  await setDoc(doc(db, "profiles", myMail()), upd, {merge: true}); prof = {...prof, ...upd}; mePhoto = null; renderMe(); renderRooms();
+}, "Perfil guardado");
+$("btnMeOut").onclick = () => signOut(auth);
+
+// ---------- Presença (acompanhantes) e pratos (imagem) ----------
+function drawOthers(vals) {
+  const n = Math.max(1, Math.min(20, +$("rGuests").value || 1)) - 1, old = vals || [...document.querySelectorAll("#rOthers .ro")].map(i => i.value);
+  $("rOthers").innerHTML = Array.from({length: n}, (_, k) => `<input class="ro" maxlength="40" placeholder="Nome da pessoa ${k + 2}" value="${esc(old[k] || "")}" style="margin-top:6px">`).join("");
+}
+$("rGuests").oninput = () => drawOthers();
+let dImg = "";
+pickImg("dFile", "dImgSt", 800, 300000, d => { dImg = d; });
+
+// ---------- Ordem dos separadores, tema "Nenhuma", imagem do chat Todos ----------
+let siteTheme = {}, sBg = "", sGroupPhoto = "", ordDraft = [];
+const TABS = ["noticias", "chat", "jogos", "musica", "galeria", "convite", "presenca", "prendas", "pratos", "eu", "admin"];
+const TABL = {noticias: "📰 Notícias", chat: "💬 Chat", jogos: "🎮 Jogos", musica: "🎵 Música", galeria: "🖼️ Galeria", convite: "💌 Convite", presenca: "✅ Presença", prendas: "🎁 Prendas", pratos: "🍽️ Pratos", eu: "👤 Eu", admin: "⚙️ Admin"};
+const fullOrder = o => [...(o || []).filter(t => TABS.includes(t)), ...TABS.filter(t => !(o || []).includes(t))];
+function applyTabOrder(o) { fullOrder(o).forEach(t => $("tabs").appendChild(document.querySelector(`#tabs [data-tab=${t}]`))); }
+const homeTab = () => [...document.querySelectorAll("#tabs button")].find(b => !b.hidden)?.dataset.tab || "chat";
+function renderOrd() { $("ordList").innerHTML = ordDraft.map((t, i) => `<li><span>${TABL[t]}</span><span><button class="btn del" data-ord="${i},-1" type="button">▲</button> <button class="btn del" data-ord="${i},1" type="button">▼</button></span></li>`).join(""); }
+$("ordList").onclick = e => { const b = e.target.closest("[data-ord]"); if (!b) return; const [i, d] = b.dataset.ord.split(",").map(Number), j = i + d; if (j < 0 || j >= ordDraft.length) return; [ordDraft[i], ordDraft[j]] = [ordDraft[j], ordDraft[i]]; renderOrd(); };
+pickImg("sBgFile", "sBgSt", 1100, 420000, d => { sBg = d; });
+pickImg("sGroupFile", "sGpSt", 256, 40000, d => { sGroupPhoto = d; });
+$("sBgClear").onclick = () => { sBg = ""; $("sBgSt").textContent = "removido (clica em Guardar)"; };
+
+// ---------- Música e Galeria (listas partilhadas) ----------
+const LIB = {
+  musica: {coll: "playlists", icon: "🎵", title: "Música", fam: "🎶 Playlist da família", add: "➕ Nova playlist"},
+  galeria: {coll: "albums", icon: "🖼️", title: "Galeria", fam: "📸 Álbum da família", add: "➕ Novo álbum"}
+};
+const libS = {musica: {all: {}, open: null, items: [], unsub: null, form: false, play: ""}, galeria: {all: {}, open: null, items: [], unsub: null, form: false, play: ""}};
+function watchLib(k, watch) {
+  const S = libS[k], C = LIB[k].coll;
+  [query(collection(db, C), where("visibility", "==", "all")), query(collection(db, C), where("shared", "array-contains", myMail())), query(collection(db, C), where("owner", "==", user.uid))].forEach(q => watch(q, s => {
+    s.docChanges().forEach(c => { if (c.type === "removed") delete S.all[c.doc.id]; else S.all[c.doc.id] = {id: c.doc.id, ...c.doc.data({serverTimestamps: "estimate"})}; });
+    if (!S.open) renderLib(k);
+  }));
+}
+function renderLib(k) {
+  const S = libS[k], L = LIB[k], box = $("lib_" + k); if (!box) return;
+  if (S.open) return renderLibOpen(k);
+  const lists = Object.values(S.all).filter(x => x.id !== "all").sort((a, b) => ms(b) - ms(a));
+  const card = (id, ic, name, sub) => `<li><button class="citem" data-lib-open="${esc(id)}"><span class="av">${ic}</span><span class="cm"><b>${esc(name)}</b><small>${esc(sub)}</small></span></button></li>`;
+  box.innerHTML = `<div class="row" style="align-items:center"><h2 style="flex:1 1 auto;margin:0">${L.icon} ${L.title}</h2><button class="btn small" data-lib="new" style="flex:0 0 auto">${L.add}</button></div>` +
+    (S.form ? `<div class="pbox"><label for="lbName">Nome</label><input id="lbName" maxlength="40"><label class="chk"><input type="radio" name="lbVis" value="all" checked> Todos da família</label><label class="chk"><input type="radio" name="lbVis" value="some"> Só pessoas escolhidas</label><div id="lbPeople" hidden>${people.filter(p => !p.guest).map(p => `<label class="chk"><input type="checkbox" value="${esc(p.email)}"> ${esc(p.name || p.email)}</label>`).join("")}</div><p><button class="btn small" data-lib="create">Criar</button> <button class="btn del" data-lib="cancel">Cancelar</button></p></div>` : "") +
+    `<ul class="list" style="margin-top:8px">${card("all", "👨‍👩‍👧", L.fam, "Todos")}${lists.map(x => card(x.id, x.visibility === "all" ? "👥" : "🔒", x.name, (x.visibility === "all" ? "Todos" : "Partilhada com " + (x.shared || []).length + " pessoa(s)") + " · por " + (x.ownerName || ""))).join("")}</ul>`;
+}
+async function openLib(k, id) {
+  const S = libS[k], L = LIB[k];
+  if (id === "all" && !S.all.all) { try { await setDoc(doc(db, L.coll, "all"), {name: L.fam, owner: user.uid, ownerName: "Família", visibility: "all", shared: [], createdAt: serverTimestamp()}); } catch (e) { /* já existe */ } }
+  S.unsub?.(); S.open = id; S.items = []; S.play = "";
+  S.unsub = onSnapshot(query(collection(db, L.coll, id, "items"), orderBy("createdAt", "desc"), limit(100)), s => { S.items = snap(s); renderLibOpen(k); }, e => toast("Erro: " + (e.code || "")));
+  renderLibOpen(k);
+}
+const embedOf = u => { let m = u.match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/); if (m) return "https://www.youtube-nocookie.com/embed/" + m[1] + "?autoplay=1"; m = u.match(/open\.spotify\.com\/(track|album|playlist|episode)\/(\w+)/); return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}` : ""; };
+function renderLibOpen(k) {
+  const S = libS[k], L = LIB[k], box = $("lib_" + k), d = S.all[S.open] || {name: L.fam, visibility: "all", owner: ""}, own = d.owner === user.uid || isAdmin;
+  const head = `<div class="chhead"><button class="btn ghost small" data-lib="back">←</button><div class="chti"><b>${esc(d.name)}</b><small>${d.visibility === "all" ? "👥 Todos" : "🔒 Partilhada"}${d.ownerName ? " · por " + esc(d.ownerName) : ""}</small></div>${own && S.open !== "all" ? '<button class="btn del" data-lib="delete">🗑</button>' : ""}</div>`;
+  let body;
+  if (k === "musica") body = (S.play ? `<iframe class="mplay" src="${esc(S.play)}" height="${S.play.includes("spotify") ? 152 : 220}" allow="autoplay; encrypted-media; fullscreen" loading="lazy"></iframe>` : "") +
+    `<div class="pbox"><input id="lbTitle" maxlength="80" placeholder="Título (ex.: All I Want for Christmas)"><input id="lbLink" type="url" placeholder="Link do YouTube, Spotify ou outro" style="margin-top:6px"><p><button class="btn small" data-lib="addm">Adicionar música</button></p></div>` +
+    `<ul class="list">${S.items.map(it => `<li><span><b>${esc(it.title)}</b><small>${esc(it.name || "")}</small></span><span><button class="btn small" data-play="${esc(it.link)}">▶ Ouvir</button>${it.uid === user.uid || own ? ` <button class="btn del" data-idel="${it.id}">🗑</button>` : ""}</span></li>`).join("") || "<li>Ainda não há músicas.</li>"}</ul>`;
+  else body = `<p style="margin-top:10px"><label class="btn small" for="lbFile">📷 Adicionar fotos</label><input id="lbFile" type="file" accept="image/*" multiple hidden></p><div class="gal">${S.items.map(it => `<div class="gi"><img class="gth" loading="lazy" decoding="async" data-gid="${it.id}" src="${esc(it.thumb)}" alt="">${it.uid === user.uid || own ? `<button class="x" data-gdel="${it.id}" aria-label="Apagar">×</button>` : ""}</div>`).join("")}</div>` + (S.items.length ? "" : '<p class="hint">Ainda não há fotos.</p>');
+  box.innerHTML = head + body;
+}
+function showLightbox(src) { $("lbImg").src = src; $("lbImg").classList.remove("full"); $("lb").hidden = false; $("lbShare").hidden = !navigator.canShare; }
+document.addEventListener("click", async e => {
+  const sec = e.target.closest('[data-sec="musica"],[data-sec="galeria"]'); if (!sec) return;
+  const k = sec.dataset.sec, S = libS[k], L = LIB[k];
+  if (e.target.name === "lbVis") { $("lbPeople").hidden = e.target.value !== "some"; return; }
+  const t = e.target.closest("[data-lib],[data-lib-open],[data-play],[data-idel],[data-gid],[data-gdel]"); if (!t) return;
+  const D = t.dataset;
+  if (D.libOpen) return openLib(k, D.libOpen);
+  if (D.lib === "new") { S.form = true; return renderLib(k); }
+  if (D.lib === "cancel") { S.form = false; return renderLib(k); }
+  if (D.lib === "back") { S.unsub?.(); S.unsub = null; S.open = null; return renderLib(k); }
+  if (D.lib === "create") {
+    const name = $("lbName").value.trim(), vis = document.querySelector('input[name="lbVis"]:checked').value, shared = vis === "some" ? [...document.querySelectorAll("#lbPeople input:checked")].map(i => i.value) : [];
+    if (!name) return toast("Dá um nome.");
+    if (vis === "some" && !shared.length) return toast("Escolhe pelo menos uma pessoa.");
+    S.form = false; return run(() => addDoc(collection(db, L.coll), {name, owner: user.uid, ownerName: myName(), visibility: vis, shared, createdAt: serverTimestamp()}), "Criado");
+  }
+  if (D.lib === "delete") { if (confirm("Apagar isto para todos?")) run(async () => { const id = S.open; S.unsub?.(); S.unsub = null; S.open = null; await deleteDoc(doc(db, L.coll, id)); renderLib(k); }, "Apagado"); return; }
+  if (D.lib === "addm") {
+    const title = $("lbTitle").value.trim(), link = $("lbLink").value.trim();
+    if (!title || !/^https?:\/\//i.test(link)) return toast("Escreve o título e um link que comece por http.");
+    return run(() => addDoc(collection(db, L.coll, S.open, "items"), {title, link, uid: user.uid, name: myName(), createdAt: serverTimestamp()}), "Música adicionada");
+  }
+  if (D.play) { const em = embedOf(D.play); if (em) { S.play = em; renderLibOpen(k); } else window.open(D.play, "_blank", "noopener"); return; }
+  if (D.idel) return run(() => deleteDoc(doc(db, L.coll, S.open, "items", D.idel)), "Removido");
+  if (D.gdel) { if (confirm("Apagar esta foto?")) run(async () => { await deleteDoc(doc(db, L.coll, S.open, "items", D.gdel)); await deleteDoc(doc(db, L.coll, S.open, "full", D.gdel)).catch(() => {}); }, "Foto apagada"); return; }
+  if (D.gid) { try { const f = await getDoc(doc(db, L.coll, S.open, "full", D.gid)); if (f.exists()) showLightbox(f.data().img); } catch (err) { toast("Não foi possível abrir a foto."); } }
+});
+document.addEventListener("change", async e => {
+  if (e.target.id !== "lbFile") return;
+  const k = "galeria", S = libS[k], C = LIB[k].coll, files = [...e.target.files].slice(0, 10); e.target.value = "";
+  let ok = 0;
+  for (const f of files) {
+    try {
+      toast(`A enviar foto ${ok + 1}/${files.length}…`);
+      const img = await shrink(f, 1024, 700000), thumb = await shrink(f, 220, 20000);
+      const ref = await addDoc(collection(db, C, S.open, "items"), {thumb, uid: user.uid, name: myName(), createdAt: serverTimestamp()});
+      await setDoc(doc(db, C, S.open, "full", ref.id), {img, uid: user.uid}); ok++;
+    } catch (err) { console.error(err); toast("Uma foto falhou."); }
+  }
+  if (ok) toast(ok + " foto(s) adicionada(s)");
+});
+
 // ---------- Ações ----------
 const run = async (fn, ok) => { try { await fn(); toast(ok); } catch (e) { console.error(e); toast("Erro: " + (e.code || "ligação")); } };
-const myName = () => user.displayName || user.email;
+const myName = () => prof.name || user.displayName || user.email;
 
 $("btnRsvp").onclick = () => run(() => setDoc(doc(db, "rsvps", cur + "_" + user.uid), {
   uid: user.uid, event: cur, name: myName(), email: user.email, status: $("rStatus").value,
-  guests: Math.max(1, Math.min(20, +$("rGuests").value || 1)), notes: $("rNotes").value.trim(), updatedAt: serverTimestamp()
+  guests: Math.max(1, Math.min(20, +$("rGuests").value || 1)), notes: $("rNotes").value.trim(), others: [...document.querySelectorAll("#rOthers .ro")].map(i => i.value.trim()).filter(Boolean), updatedAt: serverTimestamp()
 }), "Resposta guardada 🎉");
 
 $("btnWish").onclick = () => run(() => setDoc(doc(db, "wishes", user.uid), {
@@ -1202,7 +1429,8 @@ $("btnWish").onclick = () => run(() => setDoc(doc(db, "wishes", user.uid), {
 
 $("btnDish").onclick = () => {
   const text = $("dText").value.trim(); if (!text) return;
-  run(async () => { await addDoc(collection(db, "dishes"), {uid: user.uid, event: cur, name: myName(), text, createdAt: serverTimestamp()}); $("dText").value = ""; }, "Prato adicionado 🍽️");
+  const link = /^https?:\/\//i.test($("dLink").value.trim()) ? $("dLink").value.trim() : "";
+  run(async () => { await addDoc(collection(db, "dishes"), {uid: user.uid, event: cur, name: myName(), text, link, image: dImg, createdAt: serverTimestamp()}); $("dText").value = ""; $("dLink").value = ""; dImg = ""; $("dImgSt").textContent = ""; }, "Prato adicionado 🍽️");
 };
 
 $("btnEvent").onclick = () => {
