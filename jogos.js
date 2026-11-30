@@ -1,6 +1,8 @@
 // jogos.js — cada jogo: {id, name, emoji, desc, min, max, init(n), move(estado, jogada, jogador) -> estado|null, html(estado, jogador, nomes)}
 export const hooks = {s: null};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let AC = null;
+const beep = (f, d = .3) => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.value = f; o.connect(g); g.connect(AC.destination); g.gain.setValueAtTime(.25, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + d); o.start(); o.stop(AC.currentTime + d); } catch (e) { /* sem áudio */ } };
 const R = n => Math.floor(Math.random() * n);
 const sh = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = R(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const cl = o => JSON.parse(JSON.stringify(o));
@@ -447,7 +449,7 @@ const runner = {id: "rena", name: "Salto da Rena", emoji: "🦌", desc: "Salta o
         if (obs.some(o => o.x > 14 && o.x < 66 && y > 122)) over = true;
       }
       x.clearRect(0, 0, 400, 200); x.fillStyle = "#4a6a8a"; x.fillRect(0, 183, 400, 3);
-      x.font = "32px sans-serif"; x.textAlign = "left"; x.fillText("🦌", 20, y + 30); obs.forEach(o => x.fillText("🎄", o.x - 15, 182));
+      x.font = "32px sans-serif"; x.textAlign = "left"; x.save(); x.translate(58, 0); x.scale(-1, 1); x.fillText("🦌", 0, y + 30); x.restore(); obs.forEach(o => x.fillText("🎄", o.x - 15, 182));
       if (over) msg(x, "Fim! Toca para recomeçar", 400, 200);
     });
     return {stop() { loop.stop(); document.removeEventListener("keydown", key); }};
@@ -460,12 +462,12 @@ const simon = {id: "simon", name: "Simon", emoji: "🎵", desc: "Repete a sequê
       '</div><p class="gs"><button class="gb wide" id="sgo">Começar</button></p>';
     const bs = [...el.querySelectorAll("[data-k]")], say = el.querySelector("#sm");
     let seq = [], pos = 0, input = false, tm = [];
-    const flash = (i, ms = 350) => { bs[i].style.opacity = 1; tm.push(setTimeout(() => { bs[i].style.opacity = .55; }, ms)); };
+    const flash = (i, ms = 350) => { beep([262, 330, 392, 523][i], ms / 1000 + .1); bs[i].style.opacity = 1; tm.push(setTimeout(() => { bs[i].style.opacity = .55; }, ms)); };
     const play = () => { input = false; pos = 0; say.textContent = "Olha com atenção…"; seq.forEach((k, j) => tm.push(setTimeout(() => flash(k), 600 + j * 650))); tm.push(setTimeout(() => { input = true; say.textContent = "A tua vez!"; }, 600 + seq.length * 650)); };
     const next = () => { seq.push(R(4)); play(); };
     bs.forEach(b => { b.onclick = () => {
       if (!input) return; const k = +b.dataset.k; flash(k, 200);
-      if (k !== seq[pos]) { input = false; say.textContent = `Falhaste! Chegaste à ronda ${seq.length}. Toca em Começar.`; seq = []; return; }
+      if (k !== seq[pos]) { beep(110, .6); input = false; say.textContent = `Falhaste! Chegaste à ronda ${seq.length}. Toca em Começar.`; seq = []; return; }
       if (++pos === seq.length) { input = false; say.textContent = "Muito bem!"; if (hooks.s) hooks.s(seq.length); tm.push(setTimeout(next, 700)); }
     }; });
     el.querySelector("#sgo").onclick = () => { tm.forEach(clearTimeout); tm = []; seq = []; next(); };
