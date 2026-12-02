@@ -103,6 +103,12 @@ nav.tabs button .ti{margin-right:5px}
 .gg.sd{gap:0;max-width:380px}.gg.sd .gb{border-radius:0;font-size:1rem}.gg.sd .gb.br{border-right:2px solid #333}.gg.sd .gb.bb{border-bottom:2px solid #333}.gb.fx{background:#e6ebe6;font-weight:700}.gb.us{color:#1d4ed8}
 .gg.tm{max-width:300px}
 .nset summary{cursor:pointer;margin:6px 0}
+#mini{position:fixed;top:0;left:0;right:0;z-index:30;background:var(--pine);color:#fff;border-bottom:1px solid #ffffff33;padding-top:env(safe-area-inset-top)}
+.mbar{display:flex;align-items:center;gap:8px;padding:6px 10px}.mt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.9rem}
+#miniFrame iframe{width:100%;height:180px;border:0;display:block}#mini.min #miniFrame{height:0;overflow:hidden}
+#mini .btn.ghost{color:#fff;border-color:#fff}
+body.mini .wrap{padding-top:calc(var(--mh, 56px) + 12px)}
+.tk{font-size:.72rem;letter-spacing:-2px;margin-left:3px}.tk.rd{color:#7fe3ff;font-weight:700}
 .pre #siteTitle,.pre .garland,.pre #loginFest,.pre #loginTitle,.pre #loginText{visibility:hidden}
 .garland.off{height:2px;margin:12px 0 18px;background:var(--g1,var(--gold));opacity:.35;animation:none}
 header.top{margin-bottom:2px}
@@ -479,8 +485,13 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
     </section>
   </main>
 </div>
+<div id="mini" hidden>
+  <div class="mbar"><span class="mt" id="miniT"></span><button class="btn small" id="miniPP" type="button">⏸</button><button class="btn ghost small" id="miniMin" type="button" title="Mostrar/ocultar o leitor">▾</button><button class="btn ghost small" id="miniX" type="button" title="Parar">✕</button></div>
+  <audio id="bgAudio" preload="none"></audio>
+  <div id="miniFrame"></div>
+</div>
 <div id="lb" hidden>
-  <div class="lbbar"><button class="btn small" id="lbSave" type="button">⬇ Guardar</button><button class="btn small" id="lbShare" type="button" hidden>↗ Partilhar</button><button class="btn small" id="lbX" type="button">✕ Fechar</button></div>
+  <div class="lbbar"><button class="btn small" id="lbPrev" type="button" hidden>‹</button><button class="btn small" id="lbNext" type="button" hidden>›</button><button class="btn small" id="lbSave" type="button">⬇ Guardar</button><button class="btn small" id="lbShare" type="button" hidden>↗ Partilhar</button><button class="btn small" id="lbX" type="button">✕ Fechar</button></div>
   <div class="lbbox"><img id="lbImg" alt="Foto"></div>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -499,7 +510,7 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,browserPopupRedirectResolver,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,addDoc,onSnapshot,serverTimestamp,query,orderBy,limit,where,updateDoc,arrayUnion,getDocs,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,addDoc,onSnapshot,serverTimestamp,query,orderBy,limit,where,updateDoc,arrayUnion,getDocs,increment,Bytes} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 import {getStorage, ref as sRef, uploadBytesResumable, getDownloadURL} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 import {getMessaging, getToken} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
@@ -646,7 +657,7 @@ function renderEvents() {
 }
 
 // ---------- Dados em tempo real ----------
-const snap = s => s.docs.map(d => ({id: d.id, ...d.data({serverTimestamps: "estimate"})}));
+const snap = s => s.docs.map(d => ({id: d.id, _p: d.metadata.hasPendingWrites, ...d.data({serverTimestamps: "estimate"})}));
 function listen() {
   const watch = (ref, fn) => unsubs.push(onSnapshot(ref, fn, e => console.error(e)));
   watch(collection(db, "events"), s => { evList = s.docs.map(d => ({id: d.id, ...d.data()})); renderEvents(); });
@@ -659,7 +670,7 @@ function listen() {
   watch(collection(db, "profiles"), s => { people = s.docs.map(d => d.data()).filter(x => x.email !== myMail()); renderRooms(); });
   watch(query(collection(db, "messages"), orderBy("createdAt", "desc"), limit(50)), s => {
     groupMsgs = snap(s).reverse();
-    const prevMax = lastMs.g || 0; lastMs.g = Math.max(prevMax, 0, ...groupMsgs.map(ms));
+    const prevMax = lastMs.g || 0; lastMs.g = Math.max(prevMax, 0, ...groupMsgs.map(ms)); if (groupMsgs.length) receipt("geral", lastMs.g);
     if (primed.g) s.docChanges().forEach(c => {
       const m = c.doc.data();
       if (c.type === "added" && m.uid !== user.uid && !c.doc.metadata.hasPendingWrites && ms(m) > prevMax) notify("Chat de todos", `${m.name}: ${m.text || "📷 Imagem"}`, "geral");
@@ -761,7 +772,7 @@ function renderDishes() {
 }
 
 // ---------- Chat (todos + privados) ----------
-let room = "geral", groupMsgs = null, dmMsgs = null, dms = {}, people = [], dmSub = null, primed = {}, pendingImg = null, lastMs = {}, prof = {name: "", photo: ""}, sitePhoto = "";
+let room = "geral", groupMsgs = null, dmMsgs = null, dms = {}, people = [], dmSub = null, primed = {}, pendingImg = null, lastMs = {}, prof = {name: "", photo: ""}, sitePhoto = "", rcpt = {}, rcSub = null, rcSent = {}, rcT = {};
 const myMail = () => user.email.toLowerCase();
 const ms = m => m.createdAt?.toMillis ? m.createdAt.toMillis() : Date.now();
 const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -770,8 +781,27 @@ const LR = r => +lsGet("lr:" + myMail() + ":" + r) || 0;
 const dmId = other => [myMail(), other].sort().join("__");
 const viewingRoom = () => chatOpen() && !$("chView").hidden;
 const chatOpen = () => !document.hidden && document.querySelector("#tabs [aria-selected=true]").dataset.tab === "chat";
-function resetChat() { stopGame(); worldAt = 0; saves = {}; festInit = false; lastMs = {}; $("chView").hidden = true; $("chList").hidden = false; ["musica", "galeria"].forEach(k => { libS[k].unsub?.(); libS[k] = {all: {}, open: null, items: [], unsub: null, form: false, play: ""}; }); dmSub?.(); dmSub = null; room = "geral"; groupMsgs = null; dmMsgs = null; dms = {}; people = []; primed = {}; }
+function resetChat() { stopMini(); rcSub?.(); rcSub = null; rcpt = {}; rcSent = {}; stopGame(); worldAt = 0; saves = {}; festInit = false; lastMs = {}; $("chView").hidden = true; $("chList").hidden = false; ["musica", "galeria"].forEach(k => { libS[k].unsub?.(); libS[k] = {all: {}, open: null, items: [], unsub: null, form: false, play: ""}; }); dmSub?.(); dmSub = null; room = "geral"; groupMsgs = null; dmMsgs = null; dms = {}; people = []; primed = {}; }
 
+// recibos: 🕓 em espera · ✓ enviada · ✓✓ recebida · ✓✓ (azul) lida
+function receipt(r, dl, rd) {
+  const cur = rcSent[r] || {dl: 0, rd: 0}, n = {dl: Math.max(cur.dl, dl || 0, rd || 0), rd: Math.max(cur.rd, rd || 0)};
+  const upd = {}; if (n.dl > cur.dl) upd.dl = n.dl; if (n.rd > cur.rd) upd.rd = n.rd;
+  if (!Object.keys(upd).length) return; rcSent[r] = n;
+  clearTimeout(rcT[r]); rcT[r] = setTimeout(() => setDoc(doc(db, "receipts", r + "_" + user.uid), {room: r, uid: user.uid, ...upd}, {merge: true}).catch(() => {}), 1200);
+}
+function recipientsOf(r) {
+  const d = dms[r], emails = r === "geral" ? people.filter(p => !p.guest).map(p => p.email) : (d ? d.members : r.split("__")).filter(e => e !== myMail());
+  return emails.map(e => people.find(p => p.email === e)?.uid).filter(Boolean);
+}
+function tickOf(m) {
+  if (m._p || !m.createdAt?.toMillis) return '<span class="tk" title="Em espera">🕓</span>';
+  const rs = recipientsOf(room); if (!rs.length) return '<span class="tk" title="Enviada">✓</span>';
+  const t = ms(m);
+  if (rs.every(u => (rcpt[u]?.rd || 0) >= t)) return '<span class="tk rd" title="Lida">✓✓</span>';
+  if (rs.every(u => (rcpt[u]?.dl || 0) >= t)) return '<span class="tk" title="Recebida">✓✓</span>';
+  return '<span class="tk" title="Enviada">✓</span>';
+}
 const unreadGroup = () => (groupMsgs || []).filter(m => m.uid !== user.uid && ms(m) > LR("geral")).length;
 const unreadDm = id => { const d = dms[id]; return d && d.lastFrom !== myMail() && ms({createdAt: d.last}) > LR(id) ? 1 : 0; };
 function updateBadges() {
@@ -864,7 +894,7 @@ $("btnNewChat").onclick = () => {
   $("nChat").hidden = !$("nChat").hidden;
 };
 $("nPeople").onclick = e => { const b = e.target.closest("[data-with]"); if (b) { $("nChat").hidden = true; openRoom(dmId(b.dataset.with)); } };
-$("chBack").onclick = () => { dmSub?.(); dmSub = null; room = "none"; $("chView").hidden = true; $("chList").hidden = false; $("gManage").hidden = true; renderRooms(); updateBadges(); };
+$("chBack").onclick = () => { dmSub?.(); dmSub = null; rcSub?.(); rcSub = null; room = "none"; $("chView").hidden = true; $("chList").hidden = false; $("gManage").hidden = true; renderRooms(); updateBadges(); };
 
 // gerir grupo: admins do grupo (no «Todos», os admins do site)
 let gmPhoto, siteGroupName = "Todos";
@@ -927,16 +957,17 @@ function renderChat() {
     const del = (mine || (isAdmin && room === "geral")) ? ` <button class="x" data-del="${room === "geral" ? "messages" : "dm"}" data-id="${esc(m.id)}" aria-label="Apagar mensagem">×</button>` : "";
     const vid = m.video && m.video.startsWith("https://firebasestorage.googleapis.com/") ? `<video src="${esc(m.video)}" controls preload="metadata" playsinline></video>` : "";
     const img = m.image && m.image.startsWith("data:image/") ? `<img class="zm" loading="lazy" decoding="async" src="${m.image}" alt="Imagem enviada">` : "";
-    return `<div class="msg${mine ? " me" : ""}"><small>${avatar(mine ? prof.photo : people.find(x => x.uid === m.uid)?.photo, m.name, "s")} ${esc(m.name)} · ${t}${del}</small>${esc(m.text)}${img}${vid}</div>`;
+    return `<div class="msg${mine ? " me" : ""}"><small>${avatar(mine ? prof.photo : people.find(x => x.uid === m.uid)?.photo, m.name, "s")} ${esc(m.name)} · ${t}${mine ? " " + tickOf(m) : ""}${del}</small>${esc(m.text)}${img}${vid}</div>`;
   }).join("") : '<p class="hint">Ainda não há mensagens. Diz olá! 👋</p>';
   if (near || changed) box.scrollTop = box.scrollHeight;
   box.dataset.room = room;
-  if (viewingRoom() && msgs.length) { lsSet("lr:" + myMail() + ":" + room, ms(msgs[msgs.length - 1])); renderRooms(); updateBadges(); }
+  if (viewingRoom() && msgs.length) { lsSet("lr:" + myMail() + ":" + room, ms(msgs[msgs.length - 1])); receipt(room, ms(msgs[msgs.length - 1]), ms(msgs[msgs.length - 1])); renderRooms(); updateBadges(); }
 }
 
 function openRoom(id) {
   if (isGuest && id === "geral") return;
   dmSub?.(); dmSub = null; room = id; dmMsgs = null;
+  rcSub?.(); rcpt = {}; rcSub = onSnapshot(query(collection(db, "receipts"), where("room", "==", id)), s => { rcpt = {}; s.docs.forEach(d => { rcpt[d.data().uid] = d.data(); }); renderChat(); }, () => {});
   if (id !== "geral") dmSub = onSnapshot(query(collection(db, "dmRooms", id, "messages"), orderBy("createdAt", "desc"), limit(50)),
     s => { dmMsgs = snap(s).reverse(); renderChat(); }, e => { console.error(e); toast("Erro: " + (e.code || "")); });
   $("chatBox").innerHTML = ""; $("chList").hidden = true; $("chView").hidden = false; $("gManage").hidden = true; $("nChat").hidden = true; renderRooms(); renderChat();
@@ -991,8 +1022,8 @@ async function send() {
     else {
       const info = {last: serverTimestamp(), lastFrom: myMail(), lastName: msg.name, lastText: text ? text.slice(0, 80) : video ? "🎬 Vídeo" : "📷 Imagem"};
       if (!room.startsWith("g_")) { info.members = [myMail(), room.split("__").find(x => x !== myMail())].sort(); info.names = {[myMail()]: msg.name}; }
-      await setDoc(doc(db, "dmRooms", room), info, {merge: true});
       await addDoc(collection(db, "dmRooms", room, "messages"), msg);
+      await setDoc(doc(db, "dmRooms", room), info, {merge: true});
     }
     $("cText").value = ""; clearPrev();
   } catch (e) {
@@ -1099,6 +1130,7 @@ function watchRooms(watch) {
   watch(doc(db, "config", "site"), s => applySite(s.exists() ? s.data() : null));
   watch(query(collection(db, "dmRooms"), where("members", "array-contains", myMail())), s => {
     s.docs.forEach(d => dms[d.id] = d.data({serverTimestamps: "estimate"}));
+    s.docs.forEach(d => { const x = dms[d.id]; if (x.lastFrom !== myMail() && x.last) receipt(d.id, ms({createdAt: x.last})); });
     if (primed.d) s.docChanges().forEach(c => {
       const d = c.doc.data({serverTimestamps: "estimate"});
       if (c.type !== "removed" && d.lastFrom !== myMail() && !c.doc.metadata.hasPendingWrites) notify(d.isGroup ? d.name : (d.lastName || "Mensagem privada"), (d.isGroup ? d.lastName + ": " : "") + (d.lastText || ""), c.doc.id);
@@ -1162,12 +1194,13 @@ async function showLobby() {
   if (!(await loadGames())) return;
   await loadSaves();
   $("gCount").textContent = `${GAMES.length} jogos · ${GAMES.filter(g => g.max >= 2).length} para jogar online com a família`;
-  $("gCards").innerHTML = GAMES.map(g => `<div class="gcard"><b>${g.emoji} ${esc(g.name)}</b><small>${esc(g.desc)}</small><div>${g.min <= 1 ? (saves[g.id] ? `<button class="btn small" data-cont="${g.id}">▶ Continuar</button> <button class="btn ghost small" data-solo="${g.id}">Novo</button> ` : `<button class="btn small" data-solo="${g.id}">Jogar</button> `) : ""}${g.max >= 2 ? `<button class="btn small" data-new="${g.id}">Sala online</button>` : ""}</div></div>`).join("");
+  $("gCards").innerHTML = GAMES.map(g => `<div class="gcard"><b>${g.emoji} ${esc(g.name)}</b><small>${esc(g.desc)}</small><div>${g.min <= 1 ? (saves[g.id] ? `<button class="btn small" data-cont="${g.id}">▶ Continuar</button> <button class="btn ghost small" data-solo="${g.id}">Novo</button> ` : `<button class="btn small" data-solo="${g.id}">Jogar</button> `) : ""}${g.max >= 2 ? `<button class="btn small" data-new="${g.id}">Sala online</button> <button class="btn ghost small" data-hot="${g.id}">👥 Mesmo telemóvel</button>` : ""}</div></div>`).join("");
   renderGRooms();
 }
 $("gCards").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
-  const g = GAMES.find(x => x.id === (b.dataset.solo || b.dataset.new || b.dataset.cont)); if (!g) return;
+  const g = GAMES.find(x => x.id === (b.dataset.solo || b.dataset.new || b.dataset.cont || b.dataset.hot)); if (!g) return;
+  if (b.dataset.hot) return startHot(g);
   if (b.dataset.cont) playLocal(g, true); else if (b.dataset.solo) playLocal(g); else createRoom(g);
 };
 $("gBack").onclick = () => showLobby();
@@ -1177,21 +1210,37 @@ function playLocal(g, cont) {
   if (g.run) { gRunInfo = {g, best: 0}; MOD.hooks.s = v => { if (v > gRunInfo.best) gRunInfo.best = v; }; gRun = g.run($("gArea")); return; }
   gCur = {g, mode: "local", i: 0, s: cont && saves[g.id] ? JSON.parse(saves[g.id].state) : g.init(1)}; drawLocal();
 }
-const drawLocal = () => { $("gArea").innerHTML = gCur.g.html(gCur.s, 0, ["Tu"]) + '<p style="text-align:center"><button class="btn small" data-again>↻ Recomeçar</button></p>'; };
+const viewerOf = s => s.turn != null ? s.turn : s.pick ? (s.pick[0] == null ? 0 : 1) : 0;
+const drawLocal = () => {
+  const c = gCur, hot = c.mode === "hot", names = hot ? Array.from({length: c.n}, (_, i) => "Jogador " + (i + 1)) : ["Tu"], v = hot ? viewerOf(c.s) : 0;
+  $("gArea").innerHTML = (hot && c.s.win == null ? `<p class="gs">👥 Passa o telemóvel: vez de ${names[v]}</p>` : "") + c.g.html(c.s, v, names) + '<p style="text-align:center"><button class="btn small" data-again>↻ Recomeçar</button></p>';
+};
+function startHot(g) {
+  if (g.max <= 2) return playHot(g, 2);
+  stopGame(); showPlay(); $("gTitle").textContent = g.emoji + " " + g.name;
+  $("gArea").innerHTML = '<p class="gs">Quantos jogadores no mesmo telemóvel?</p><div class="nr">' + Array.from({length: g.max - 1}, (_, k) => `<button class="btn" data-hn="${g.id}:${k + 2}">${k + 2}</button>`).join("") + "</div>";
+}
+function playHot(g, n) {
+  stopGame(); showPlay(); $("gTitle").textContent = g.emoji + " " + g.name + " · mesmo telemóvel";
+  gCur = {g, mode: "hot", n, s: g.init(n)}; drawLocal();
+}
 function gMove(m) {
   const c = gCur; if (!c) return;
-  const n = c.g.move(c.s, m, c.i); if (!n) return;
+  const n = c.g.move(c.s, m, c.mode === "hot" ? viewerOf(c.s) : c.i); if (!n) return;
   if (c.mode === "local" && n.win != null && c.s.win == null) recordSolo(c.g, n);
   c.s = n;
-  if (c.mode === "local") { if (n.win != null) clearSave(c.g); else saveSoon(c.g, n); drawLocal(); }
-  else updateDoc(doc(db, "gameRooms", c.id), {state: JSON.stringify(n)}).catch(e => toast("Erro: " + (e.code || "")));
+  if (c.mode === "online") { updateDoc(doc(db, "gameRooms", c.id), {state: JSON.stringify(n)}).catch(e => toast("Erro: " + (e.code || ""))); return; }
+  if (c.mode === "local") { if (n.win != null) clearSave(c.g); else saveSoon(c.g, n); }
+  drawLocal();
 }
 $("gArea").onclick = e => {
-  const b = e.target.closest("button"); if (!b || !gCur) return;
+  const b = e.target.closest("button");
+  if (b?.dataset.hn) { const [id, n] = b.dataset.hn.split(":"); return playHot(GAMES.find(x => x.id === id), +n); }
+  if (!b || !gCur) return;
   const c = gCur;
   if ("start" in b.dataset && c.mode === "online") return updateDoc(doc(db, "gameRooms", c.id), {status: "playing", state: JSON.stringify(c.g.init(c.r.players.length))});
   if ("again" in b.dataset) {
-    if (c.mode === "local") { clearSave(c.g); c.s = c.g.init(1); drawLocal(); }
+    if (c.mode !== "online") { if (c.mode === "local") clearSave(c.g); c.s = c.g.init(c.n || 1); drawLocal(); }
     else updateDoc(doc(db, "gameRooms", c.id), {state: JSON.stringify(c.g.init(c.r.players.length)), round: increment(1)});
     return;
   }
@@ -1423,10 +1472,10 @@ async function advanceT(t) {
 // ---------- Fotos em ecrã inteiro (ver em grande, guardar, partilhar) ----------
 document.addEventListener("click", e => {
   const im = e.target.closest("img.zm"); if (!im) return;
-  $("lbImg").src = im.src; $("lbImg").classList.remove("full"); $("lb").hidden = false; $("lbShare").hidden = !navigator.canShare;
+  lbNav = null; $("lbPrev").hidden = $("lbNext").hidden = true; $("lbImg").src = im.src; $("lbImg").classList.remove("full"); $("lb").hidden = false; $("lbShare").hidden = !navigator.canShare;
 });
 $("lbImg").onclick = () => $("lbImg").classList.toggle("full");
-$("lbX").onclick = () => { $("lb").hidden = true; $("lbImg").removeAttribute("src"); };
+$("lbX").onclick = () => { lbNav = null; $("lb").hidden = true; $("lbImg").removeAttribute("src"); };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("lb").hidden) $("lbX").click(); });
 $("lbSave").onclick = () => { const a = document.createElement("a"); a.href = $("lbImg").src; a.download = "foto-" + Date.now() + ".jpg"; document.body.appendChild(a); a.click(); a.remove(); };
 $("lbShare").onclick = async () => {
@@ -1448,12 +1497,12 @@ function renderMe() {
   $("meAv").innerHTML = avatar(mePhoto ?? prof.photo, prof.name, "l"); $("meEmail").textContent = myMail();
   $("meRole").textContent = isAdmin ? "Administrador" : isGuest ? "Convidado" : "Membro da família";
   if (document.activeElement !== $("meName")) $("meName").value = prof.name || "";
-  if (document.activeElement !== $("meBday")) $("meBday").value = prof.bday ? "2000-" + prof.bday : "";
+  if (document.activeElement !== $("meBday")) $("meBday").value = prof.bfull || (prof.bday ? "2000-" + prof.bday : "");
 }
 $("mePhotoFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { mePhoto = await shrink(f, 192, 40000); renderMe(); toast("Foto pronta: clica em Guardar."); } catch (err) { toast("Imagem inválida."); } };
 $("mePhotoClear").onclick = () => { mePhoto = ""; renderMe(); };
 $("btnMe").onclick = () => run(async () => {
-  const upd = {name: $("meName").value.trim().slice(0, 40) || prof.name}; if (mePhoto !== null) upd.photo = mePhoto; upd.bday = ($("meBday").value || "").slice(5);
+  const upd = {name: $("meName").value.trim().slice(0, 40) || prof.name}; if (mePhoto !== null) upd.photo = mePhoto; upd.bday = ($("meBday").value || "").slice(5); upd.bfull = $("meBday").value || "";
   await setDoc(doc(db, "profiles", myMail()), upd, {merge: true}); prof = {...prof, ...upd}; mePhoto = null; renderMe(); renderRooms();
 }, "Perfil guardado");
 $("btnMeOut").onclick = () => signOut(auth);
@@ -1497,66 +1546,110 @@ function renderLib(k) {
   const S = libS[k], L = LIB[k], box = $("lib_" + k); if (!box) return;
   if (S.open) return renderLibOpen(k);
   const lists = Object.values(S.all).filter(x => x.id !== "all").sort((a, b) => ms(b) - ms(a));
-  const card = (id, ic, name, sub) => `<li><button class="citem" data-lib-open="${esc(id)}"><span class="av">${ic}</span><span class="cm"><b>${esc(name)}</b><small>${esc(sub)}</small></span></button></li>`;
+  const card = (id, ic, name, sub, photo) => `<li><button class="citem" data-lib-open="${esc(id)}">${photo ? avatar(photo, name) : `<span class="av">${ic}</span>`}<span class="cm"><b>${esc(name)}</b><small>${esc(sub)}</small></span></button></li>`;
   box.innerHTML = `<div class="row" style="align-items:center"><h2 style="flex:1 1 auto;margin:0">${L.icon} ${L.title}</h2><button class="btn small" data-lib="new" style="flex:0 0 auto">${L.add}</button></div>` +
     (S.form ? `<div class="pbox"><label for="lbName">Nome</label><input id="lbName" maxlength="40"><label class="chk"><input type="radio" name="lbVis" value="all" checked> Todos da família</label><label class="chk"><input type="radio" name="lbVis" value="some"> Só pessoas escolhidas</label><div id="lbPeople" hidden>${people.filter(p => !p.guest).map(p => `<label class="chk"><input type="checkbox" value="${esc(p.email)}"> ${esc(p.name || p.email)}</label>`).join("")}</div><p><button class="btn small" data-lib="create">Criar</button> <button class="btn del" data-lib="cancel">Cancelar</button></p></div>` : "") +
-    `<ul class="list" style="margin-top:8px">${card("all", "👨‍👩‍👧", L.fam, "Todos")}${lists.map(x => card(x.id, x.visibility === "all" ? "👥" : "🔒", x.name, (x.visibility === "all" ? "Todos" : "Partilhada com " + (x.shared || []).length + " pessoa(s)") + " · por " + (x.ownerName || ""))).join("")}</ul>`;
+    `<ul class="list" style="margin-top:8px">${card("all", "👨‍👩‍👧", S.all.all?.name || L.fam, "Todos", S.all.all?.photo)}${lists.map(x => card(x.id, x.visibility === "all" ? "👥" : "🔒", x.name, (x.visibility === "all" ? "Todos" : "Partilhada com " + (x.shared || []).length + " pessoa(s)") + " · por " + (x.ownerName || ""), x.photo)).join("")}</ul>`;
 }
 async function openLib(k, id) {
   const S = libS[k], L = LIB[k];
   if (id === "all" && !S.all.all) { try { await setDoc(doc(db, L.coll, "all"), {name: L.fam, owner: user.uid, ownerName: "Família", visibility: "all", shared: [], createdAt: serverTimestamp()}); } catch (e) { /* já existe */ } }
-  S.unsub?.(); S.open = id; S.items = []; S.play = ""; S.audio = "";
+  S.unsub?.(); S.open = id; S.items = []; S.edit = false;
   S.unsub = onSnapshot(query(collection(db, L.coll, id, "items"), orderBy("createdAt", "desc"), limit(100)), s => { S.items = snap(s); renderLibOpen(k); }, e => toast("Erro: " + (e.code || "")));
   renderLibOpen(k);
 }
 const embedOf = u => { let m = u.match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/); if (m) return "https://www.youtube-nocookie.com/embed/" + m[1] + "?autoplay=1"; m = u.match(/open\.spotify\.com\/(track|album|playlist|episode)\/(\w+)/); return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}` : ""; };
 function renderLibOpen(k) {
   const S = libS[k], L = LIB[k], box = $("lib_" + k), d = S.all[S.open] || {name: L.fam, visibility: "all", owner: ""}, own = d.owner === user.uid || isAdmin;
-  const head = `<div class="chhead"><button class="btn ghost small" data-lib="back">←</button><div class="chti"><b>${esc(d.name)}</b><small>${d.visibility === "all" ? "👥 Todos" : "🔒 Partilhada"}${d.ownerName ? " · por " + esc(d.ownerName) : ""}</small></div>${own && S.open !== "all" ? '<button class="btn del" data-lib="delete">🗑</button>' : ""}</div>`;
+  const ef = S.edit ? `<div class="pbox"><label for="leName">Nome</label><input id="leName" maxlength="40" value="${esc(d.name)}"><label>Foto: <span id="leSt"></span></label><input id="leFile" type="file" accept="image/*"><button class="btn del" data-lib="eclear" style="margin-top:6px">Remover foto</button><p><button class="btn small" data-lib="esave">Guardar</button> <button class="btn del" data-lib="ecancel">Cancelar</button></p></div>` : "";
+  const head = `<div class="chhead"><button class="btn ghost small" data-lib="back">←</button>${avatar(d.photo, d.name)}<div class="chti"><b>${esc(d.name)}</b><small>${d.visibility === "all" ? "👥 Todos" : "🔒 Partilhada"}${d.ownerName ? " · por " + esc(d.ownerName) : ""}</small></div>${own ? '<button class="btn ghost small" data-lib="edit" title="Editar nome e foto">✏️</button>' : ""}${own && S.open !== "all" ? '<button class="btn del" data-lib="delete">🗑</button>' : ""}</div>${ef}`;
   let body;
-  if (k === "musica") body = (S.audio ? `<audio class="mplay" controls autoplay src="${S.audio}" style="height:48px"></audio>` : "") + (S.play ? `<iframe class="mplay" src="${esc(S.play)}" height="${S.play.includes("spotify") ? 152 : 220}" allow="autoplay; encrypted-media; fullscreen" loading="lazy"></iframe>` : "") +
-    `<div class="pbox"><input id="lbTitle" maxlength="80" placeholder="Título (ex.: All I Want for Christmas)"><input id="lbLink" type="url" placeholder="Link do YouTube, Spotify ou outro" style="margin-top:6px"><p><button class="btn small" data-lib="addm">Adicionar link</button> <label class="btn small" for="lbMp3">📁 Enviar MP3 (até 6 MB)</label><input id="lbMp3" type="file" accept="audio/mpeg,.mp3,audio/*" hidden></p></div>` +
-    `<ul class="list">${S.items.map(it => `<li><span><b>${esc(it.title)}</b><small>${esc(it.name || "")}</small></span><span>${it.file ? `<button class="btn small" data-pf="${it.id}">▶ Ouvir</button>` : `<button class="btn small" data-play="${esc(it.link)}">▶ Ouvir</button>`}${it.uid === user.uid || own ? ` <button class="btn del" data-idel="${it.id}">🗑</button>` : ""}</span></li>`).join("") || "<li>Ainda não há músicas.</li>"}</ul>`;
+  if (k === "musica") body = `<div class="pbox"><input id="lbTitle" maxlength="80" placeholder="Título (ex.: All I Want for Christmas)"><input id="lbLink" type="url" placeholder="Link do YouTube, Spotify ou outro" style="margin-top:6px"><p><button class="btn small" data-lib="addm">Adicionar link</button> <label class="btn small" for="lbMp3">📁 Enviar MP3 (até 30 MB)</label><input id="lbMp3" type="file" accept="audio/mpeg,.mp3,audio/*" hidden></p></div>` +
+    `<ul class="list">${S.items.map(it => `<li><span><b>${esc(it.title)}</b><small>${esc(it.name || "")}${it.size ? " · " + (it.size / 1048576).toFixed(1) + " MB" : ""}</small></span><span>${it.file ? `<button class="btn small" data-pf="${it.id}">▶ Ouvir</button> <button class="btn ghost small" data-dl="${it.id}" title="Descarregar">⬇</button>` : `<button class="btn small" data-play="${esc(it.link)}" data-ptitle="${esc(it.title)}">▶ Ouvir</button>`}${it.uid === user.uid || own ? ` <button class="btn del" data-idel="${it.id}">🗑</button>` : ""}</span></li>`).join("") || "<li>Ainda não há músicas.</li>"}</ul>`;
   else body = `<p style="margin-top:10px"><label class="btn small" for="lbFile">📷 Adicionar fotos</label><input id="lbFile" type="file" accept="image/*" multiple hidden></p><div class="gal">${S.items.map(it => `<div class="gi"><img class="gth" loading="lazy" decoding="async" data-gid="${it.id}" src="${esc(it.thumb)}" alt="">${it.uid === user.uid || own ? `<button class="x" data-gdel="${it.id}" aria-label="Apagar">×</button>` : ""}</div>`).join("")}</div>` + (S.items.length ? "" : '<p class="hint">Ainda não há fotos.</p>');
   box.innerHTML = head + body;
 }
 const mp3Cache = {};
-async function playFile(k, id) {
-  const S = libS[k], L = LIB[k], it = S.items.find(x => x.id === id); if (!it) return;
-  try {
-    if (!mp3Cache[id]) {
-      toast("A carregar a música…");
-      const cs = await getDocs(query(collection(db, L.coll, S.open, "items", id, "chunks"), orderBy("i")));
-      mp3Cache[id] = URL.createObjectURL(await (await fetch("data:" + (it.mime || "audio/mpeg") + ";base64," + cs.docs.map(d => d.data().d).join(""))).blob());
-    }
-    S.play = ""; S.audio = mp3Cache[id]; renderLibOpen(k);
-  } catch (e) { console.error(e); toast("Não foi possível abrir o ficheiro."); }
+let QUEUE = null;
+async function mp3Url(coll, pid, it) {
+  if (mp3Cache[it.id]) return mp3Cache[it.id];
+  toast("A carregar a música…");
+  const cs = await getDocs(query(collection(db, coll, pid, "items", it.id, "chunks"), orderBy("i")));
+  const parts = cs.docs.map(d => { const x = d.data(); return x.b ? x.b.toUint8Array() : Uint8Array.from(atob(x.d), c => c.charCodeAt(0)); });
+  return (mp3Cache[it.id] = URL.createObjectURL(new Blob(parts, {type: it.mime || "audio/mpeg"})));
 }
+async function playQueue(k, coll, pid, items, i) {
+  const it = items[i];
+  try { const url = await mp3Url(coll, pid, it); QUEUE = {k, coll, pid, items, i}; playMini({kind: "audio", src: url, title: it.title}); }
+  catch (e) { console.error(e); toast("Não foi possível abrir o ficheiro."); }
+}
+function playFile(k, id) { const S = libS[k], files = S.items.filter(x => x.file), i = files.findIndex(x => x.id === id); if (i >= 0) playQueue(k, LIB[k].coll, S.open, files, i); }
+async function dlFile(k, id) {
+  const S = libS[k], it = S.items.find(x => x.id === id); if (!it) return;
+  try { const url = await mp3Url(LIB[k].coll, S.open, it), a = document.createElement("a"); a.href = url; a.download = (it.title || "musica").replace(/[\/:*?"<>|]+/g, "_") + ".mp3"; document.body.appendChild(a); a.click(); a.remove(); }
+  catch (e) { toast("Não foi possível descarregar."); }
+}
+// leitor global (continua a tocar ao mudar de separador)
+const syncMini = () => requestAnimationFrame(() => document.documentElement.style.setProperty("--mh", $("mini").offsetHeight + "px"));
+function playMini(o) {
+  stopMini(true); const A = $("bgAudio");
+  $("mini").hidden = false; document.body.classList.add("mini"); $("mini").classList.remove("min"); $("miniT").textContent = "🎵 " + o.title;
+  if (o.kind === "audio") { A.src = o.src; A.play().catch(() => {}); $("miniPP").hidden = false; $("miniMin").hidden = true; }
+  else { $("miniFrame").innerHTML = `<iframe src="${esc(o.src)}" allow="autoplay; encrypted-media; fullscreen"></iframe>`; $("miniPP").hidden = true; $("miniMin").hidden = false; $("miniMin").textContent = "▾"; }
+  syncMini();
+}
+function stopMini(keep) {
+  const A = $("bgAudio"); A.pause(); A.removeAttribute("src"); $("miniFrame").innerHTML = "";
+  if (!keep) { $("mini").hidden = true; document.body.classList.remove("mini"); QUEUE = null; }
+}
+$("miniPP").onclick = () => { const A = $("bgAudio"); if (A.paused) A.play(); else A.pause(); };
+$("bgAudio").onplay = () => { $("miniPP").textContent = "⏸"; };
+$("bgAudio").onpause = () => { $("miniPP").textContent = "▶"; };
+$("bgAudio").onended = () => { const q = QUEUE; if (q && q.items[q.i + 1]) playQueue(q.k, q.coll, q.pid, q.items, q.i + 1); };
+$("miniMin").onclick = () => { $("mini").classList.toggle("min"); $("miniMin").textContent = $("mini").classList.contains("min") ? "▴" : "▾"; syncMini(); };
+$("miniX").onclick = () => stopMini();
+addEventListener("resize", syncMini);
 document.addEventListener("change", async e => {
   if (e.target.id !== "lbMp3") return;
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   const S = libS.musica, C = LIB.musica.coll;
-  if (f.size > 6 * 1024 * 1024) return toast("O MP3 tem de ter menos de 6 MB.");
+  if (f.size > 30 * 1024 * 1024) return toast("O MP3 tem de ter menos de 30 MB.");
   try {
-    const buf = new Uint8Array(await f.arrayBuffer()); let bin = "";
-    for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
-    const b64 = btoa(bin), CH = 500000, n = Math.ceil(b64.length / CH), iref = doc(collection(db, C, S.open, "items"));
-    for (let k = 0; k < n; k++) { toast(`A enviar música… ${k + 1}/${n}`); await setDoc(doc(db, C, S.open, "items", iref.id, "chunks", String(k)), {i: k, d: b64.slice(k * CH, (k + 1) * CH), uid: user.uid}); }
-    await setDoc(iref, {title: f.name.replace(/\.[^.]+$/, "").slice(0, 80), file: true, chunks: n, mime: f.type || "audio/mpeg", uid: user.uid, name: myName(), createdAt: serverTimestamp()});
+    const buf = await f.arrayBuffer(), CH = 1000000, n = Math.ceil(buf.byteLength / CH), iref = doc(collection(db, C, S.open, "items"));
+    for (let k = 0; k < n; k++) { toast(`A enviar música… ${k + 1}/${n}`); await setDoc(doc(db, C, S.open, "items", iref.id, "chunks", String(k)), {i: k, b: Bytes.fromUint8Array(new Uint8Array(buf, k * CH, Math.min(CH, buf.byteLength - k * CH))), uid: user.uid}); }
+    await setDoc(iref, {title: f.name.replace(/\.[^.]+$/, "").slice(0, 80), file: true, chunks: n, size: f.size, mime: f.type || "audio/mpeg", uid: user.uid, name: myName(), createdAt: serverTimestamp()});
     toast("Música enviada 🎵");
   } catch (err) { console.error(err); toast("Falhou o envio da música (" + (err.code || err.message || "erro") + ")."); }
 });
-function showLightbox(src) { $("lbImg").src = src; $("lbImg").classList.remove("full"); $("lb").hidden = false; $("lbShare").hidden = !navigator.canShare; }
+let lePhoto;
+document.addEventListener("change", async e => {
+  if (e.target.id !== "leFile") return;
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try { lePhoto = await shrink(f, 256, 40000); $("leSt").textContent = "pronta (clica em Guardar)"; } catch (err) { toast("Imagem inválida."); }
+});
+let lbNav = null;
+async function openPhoto(k, i) {
+  const S = libS[k], L = LIB[k], it = S.items[i]; if (!it) return;
+  try { const f = await getDoc(doc(db, L.coll, S.open, "full", it.id)); if (f.exists()) { lbNav = {k, i}; showLightbox(f.data().img); } } catch (err) { toast("Não foi possível abrir a foto."); }
+}
+$("lbPrev").onclick = () => { if (lbNav && lbNav.i > 0) openPhoto(lbNav.k, lbNav.i - 1); };
+$("lbNext").onclick = () => { if (lbNav && lbNav.i < libS[lbNav.k].items.length - 1) openPhoto(lbNav.k, lbNav.i + 1); };
+function showLightbox(src) { $("lbImg").src = src; $("lbImg").classList.remove("full"); $("lb").hidden = false; $("lbShare").hidden = !navigator.canShare; $("lbPrev").hidden = $("lbNext").hidden = !lbNav; }
 document.addEventListener("click", async e => {
   const sec = e.target.closest('[data-sec="musica"],[data-sec="galeria"]'); if (!sec) return;
   const k = sec.dataset.sec, S = libS[k], L = LIB[k];
   if (e.target.name === "lbVis") { $("lbPeople").hidden = e.target.value !== "some"; return; }
-  const t = e.target.closest("[data-lib],[data-lib-open],[data-play],[data-pf],[data-idel],[data-gid],[data-gdel]"); if (!t) return;
+  const t = e.target.closest("[data-lib],[data-lib-open],[data-play],[data-pf],[data-dl],[data-idel],[data-gid],[data-gdel]"); if (!t) return;
   const D = t.dataset;
   if (D.libOpen) return openLib(k, D.libOpen);
   if (D.lib === "new") { S.form = true; return renderLib(k); }
   if (D.lib === "cancel") { S.form = false; return renderLib(k); }
-  if (D.lib === "back") { S.unsub?.(); S.unsub = null; S.open = null; return renderLib(k); }
+  if (D.lib === "back") { S.unsub?.(); S.unsub = null; S.open = null; S.edit = false; return renderLib(k); }
+  if (D.lib === "edit") { S.edit = true; lePhoto = undefined; return renderLibOpen(k); }
+  if (D.lib === "ecancel") { S.edit = false; return renderLibOpen(k); }
+  if (D.lib === "eclear") { lePhoto = ""; $("leSt").textContent = "será removida (clica em Guardar)"; return; }
+  if (D.lib === "esave") { const nm = $("leName").value.trim().slice(0, 40), upd = {}; if (nm) upd.name = nm; if (lePhoto !== undefined) upd.photo = lePhoto; S.edit = false; return run(async () => { await updateDoc(doc(db, L.coll, S.open), upd); if (S.all[S.open]) Object.assign(S.all[S.open], upd); renderLibOpen(k); }, "Guardado"); }
+  if (D.dl) return dlFile(k, D.dl);
   if (D.lib === "create") {
     const name = $("lbName").value.trim(), vis = document.querySelector('input[name="lbVis"]:checked').value, shared = vis === "some" ? [...document.querySelectorAll("#lbPeople input:checked")].map(i => i.value) : [];
     if (!name) return toast("Dá um nome.");
@@ -1570,13 +1663,13 @@ document.addEventListener("click", async e => {
     return run(() => addDoc(collection(db, L.coll, S.open, "items"), {title, link, uid: user.uid, name: myName(), createdAt: serverTimestamp()}), "Música adicionada");
   }
   if (D.pf) return playFile(k, D.pf);
-  if (D.play) { const em = embedOf(D.play); if (em) { S.play = em; S.audio = ""; renderLibOpen(k); } else window.open(D.play, "_blank", "noopener"); return; }
+  if (D.play) { const em = embedOf(D.play); if (em) playMini({kind: "embed", src: em, title: D.ptitle || "Música"}); else window.open(D.play, "_blank", "noopener"); return; }
   if (D.idel) {
     const it = S.items.find(x => x.id === D.idel);
     return run(async () => { if (it?.file) await Promise.all(Array.from({length: it.chunks}, (_, c) => deleteDoc(doc(db, L.coll, S.open, "items", D.idel, "chunks", String(c))))); await deleteDoc(doc(db, L.coll, S.open, "items", D.idel)); }, "Removido");
   }
   if (D.gdel) { if (confirm("Apagar esta foto?")) run(async () => { await deleteDoc(doc(db, L.coll, S.open, "items", D.gdel)); await deleteDoc(doc(db, L.coll, S.open, "full", D.gdel)).catch(() => {}); }, "Foto apagada"); return; }
-  if (D.gid) { try { const f = await getDoc(doc(db, L.coll, S.open, "full", D.gid)); if (f.exists()) showLightbox(f.data().img); } catch (err) { toast("Não foi possível abrir a foto."); } }
+  if (D.gid) return openPhoto(k, S.items.findIndex(x => x.id === D.gid));
 });
 document.addEventListener("change", async e => {
   if (e.target.id !== "lbFile") return;
@@ -1636,7 +1729,7 @@ function renderCal() {
   const {y, m} = calM, first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7, dim = new Date(y, m + 1, 0).getDate(), today = ymd(new Date());
   const mk = {}, add = (ds, icon, text, ev) => (mk[ds] = mk[ds] || []).push({icon, text, ev});
   calEvs.forEach(e => add(e.date, "•", (e.time ? e.time + " " : "") + e.title, e));
-  [...people.filter(p => !p.guest), {...prof, email: myMail()}].forEach(p => { if (p.bday) add(`${y}-${p.bday}`, "🎂", "Aniversário de " + String(p.name || "").split(" ")[0]); });
+  [...people.filter(p => !p.guest), {...prof, email: myMail()}].forEach(p => { if (p.bday) { const age = p.bfull ? y - +p.bfull.slice(0, 4) : 0; add(`${y}-${p.bday}`, "🎂", "Aniversário de " + String(p.name || "").split(" ")[0] + (age > 0 && age < 130 ? ` (${age} anos)` : "")); } });
   evList.forEach(e => { if (e.date) add(e.date.slice(0, 10), e.emoji || "🎉", (e.title || e.name) + (e.date.length > 10 ? " · " + e.date.slice(11, 16) : "")); });
   add(`${y}-12-24`, "🎄", "Véspera de Natal"); add(`${y}-12-25`, "🎄", "Natal"); add(`${y}-12-31`, "🎆", "Passagem de ano"); add(`${y}-01-01`, "🎆", "Ano Novo"); add(ymd(easter(y)), "🐣", "Domingo de Páscoa");
   const cells = [], ids = festIds();
