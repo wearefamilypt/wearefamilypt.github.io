@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Em Família</title>
+<title>…</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d3557">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -103,6 +103,10 @@ nav.tabs button .ti{margin-right:5px}
 .gg.sd{gap:0;max-width:380px}.gg.sd .gb{border-radius:0;font-size:1rem}.gg.sd .gb.br{border-right:2px solid #333}.gg.sd .gb.bb{border-bottom:2px solid #333}.gb.fx{background:#e6ebe6;font-weight:700}.gb.us{color:#1d4ed8}
 .gg.tm{max-width:300px}
 .nset summary{cursor:pointer;margin:6px 0}
+.pre #siteTitle,.pre .garland,.pre #loginFest,.pre #loginTitle,.pre #loginText{visibility:hidden}
+.garland.off{height:2px;margin:12px 0 18px;background:var(--g1,var(--gold));opacity:.35;animation:none}
+header.top{margin-bottom:2px}
+body.pubonly #admNav,body.pubonly #admStats,body.pubonly [data-adm-sec]:not([data-adm-sec=noticias]){display:none!important}
 .wrap{position:relative;z-index:1}
 #deco{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
 #deco span{position:absolute;top:-8vh;left:var(--x);font-size:var(--s);opacity:.8;color:#fff;animation:dfall var(--d) linear var(--w) infinite;will-change:transform}
@@ -161,12 +165,28 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
 .msg .x{background:none;border:0;color:inherit;cursor:pointer;font-size:1rem;line-height:1;padding:0 2px}
 [hidden]{display:none!important}
 </style>
+<script>
+(function () {
+  var r = document.documentElement; r.classList.add("pre");
+  try {
+    var u = JSON.parse(localStorage.getItem("ui") || "null");
+    if (u) {
+      var s = r.style; s.setProperty("--pine", u.color); s.setProperty("--berry", u.accent); s.setProperty("--g1", u.g1); s.setProperty("--g2", u.g2);
+      if (u.name) document.title = u.name;
+      var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = u.color;
+      if (u.emoji) { var l = document.querySelector("link[rel=icon]"); if (l) l.href = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">' + u.emoji + "</text></svg>"); }
+    }
+    window.__ui = u;
+  } catch (e) {}
+  setTimeout(function () { r.classList.remove("pre"); }, 2500);
+})();
+</script>
 </head>
 <body>
 <div id="deco" aria-hidden="true"></div>
 <div class="wrap">
   <header class="top">
-    <h1 id="siteTitle">👪 Em Família</h1>
+    <h1 id="siteTitle"></h1>
     <div class="who" id="who" hidden>
       <img id="avatar" alt="">
       <span id="uname"></span><span class="badge" id="adminBadge" hidden>Admin</span>
@@ -179,8 +199,8 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
   <p class="login" id="boot" style="padding:80px 10px">A carregar…</p>
   <section class="login" id="login" hidden>
     <p class="lf" id="loginFest"></p>
-    <h2>Vamos juntar a família</h2>
-    <p>Entra com a tua conta Google para conversar, jogar, ouvir música, ver fotos e organizar as festas da família.</p>
+    <h2 id="loginTitle">Vamos juntar a família</h2>
+    <p id="loginText">Entra com a tua conta Google para conversar, jogar, ouvir música, ver fotos e organizar as festas da família.</p>
     <button class="btn" id="btnIn">Entrar com Google</button>
   </section>
 
@@ -210,6 +230,7 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
   <main id="app" hidden>
     <div id="festBar" hidden>
       <div class="evsw" id="evsw"></div>
+      <p class="hint" id="festStatus" style="margin:4px 0"></p>
       <div class="rooms" id="festNav"><button data-sub="convite" aria-pressed="true">💌 Convite</button><button data-sub="presenca" aria-pressed="false">✅ Presença</button><button data-sub="prendas" aria-pressed="false" id="subPrendas">🎁 Prendas</button><button data-sub="pratos" aria-pressed="false">🍽️ Pratos</button></div>
     </div>
     <nav class="tabs" role="tablist" id="tabs">
@@ -231,6 +252,8 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
       <h2 class="sech">🌍 Notícias do dia</h2>
       <div id="nWorld" class="nw"><p class="hint">A carregar…</p></div>
     </section>
+
+    <section class="card" data-sec="festnone" hidden><h2>🎉 Festas</h2><p class="hint">Nenhuma festividade selecionada. Escolhe uma acima para ver o convite, as presenças, as prendas e os pratos.</p></section>
 
     <section class="card" data-sec="convite" hidden>
       <img id="evCover" class="zm" alt="" hidden style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:12px">
@@ -373,22 +396,25 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
     </section>
 
     <section class="card" data-sec="admin" hidden>
-      <h2>Administração</h2>
-      <h3>Aspeto do site</h3>
+      <h2 id="admTitle">Administração</h2>
+      <div class="stats" id="admStats"></div>
+      <div class="rooms" id="admNav"><button data-adm="aspeto" aria-pressed="true">🎨 Aspeto</button><button data-adm="festas" aria-pressed="false">🎉 Festas</button><button data-adm="pessoas" aria-pressed="false">👥 Pessoas</button><button data-adm="noticias" aria-pressed="false">📰 Notícias</button></div>
+      <div data-adm-sec="aspeto"><h3>Aspeto do site</h3>
       <div class="row"><div style="flex:0 0 90px"><label for="sEmoji">Ícone</label><input id="sEmoji" maxlength="4" placeholder="👪"></div><div><label for="sName">Nome no topo</label><input id="sName" maxlength="40" placeholder="Em Família"></div></div>
       <label class="chk"><input type="checkbox" id="sFest" checked> Mostrar festividades (Convite, Presença, Prendas e Pratos)</label>
-      <b>Tema quando nenhuma festividade está selecionada</b>
+      <label for="sLoginTitle">Título do ecrã de entrada</label><input id="sLoginTitle" maxlength="60" placeholder="Vamos juntar a família">
+      <label for="sLoginText">Texto do ecrã de entrada</label><textarea id="sLoginText" maxlength="240" style="min-height:70px"></textarea>
+      <b>Tema quando nenhuma festividade está ativa</b>
       <div class="row"><div><label for="sColor">Cor do fundo</label><input id="sColor" type="color" value="#1d3557"></div><div><label for="sAccent">Cor de destaque</label><input id="sAccent" type="color" value="#c8452d"></div></div>
       <label>Imagem de fundo: <span id="sBgSt"></span></label><input id="sBgFile" type="file" accept="image/*"><button class="btn del" id="sBgClear" type="button" style="margin-top:6px">Remover fundo</button>
       <label>Imagem do chat «Todos»: <span id="sGpSt"></span></label><input id="sGroupFile" type="file" accept="image/*">
       <b style="display:block;margin-top:14px">Ordem dos separadores</b>
       <ul class="list ordl" id="ordList"></ul>
-      <label>Ícone da app: <span id="sIconSt"></span></label>
-      <div class="chhead"><img id="sIconPrev" class="av l" alt="" style="border-radius:16px"><input id="sIconFile" type="file" accept="image/*"><button class="btn del" id="sIconClear" type="button">Repor padrão</button></div>
-      <p class="hint">O ícone novo aplica-se ao separador do navegador e às novas instalações da app. Quem já a instalou tem de a desinstalar e instalar de novo para o ver.</p>
       <p><button class="btn" id="btnSite" type="button">Guardar aspeto</button></p>
 
-      <h3>Calendário e festividades</h3>
+      </div>
+      <div data-adm-sec="festas" hidden><h3>Calendário e festividades</h3>
+      <p class="hint" id="admFestNow"></p>
       <label class="chk"><input type="checkbox" id="fAuto" checked> Ativação automática pelo calendário</label>
       <label class="chk"><input type="checkbox" id="fDecor" checked> Enfeites do site (neve no Natal, ovos na Páscoa, confetis no Ano Novo)</label>
       <div id="fManualBox" hidden><label for="fManual">Controlo manual: festividade ativa</label><select id="fManual"></select></div>
@@ -412,7 +438,8 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
         <p><button class="btn" id="btnEvent" type="button">Guardar</button> <button class="btn del" id="btnEvDel" type="button">Apagar festividade</button></p>
       </div>
 
-      <h3>Família autorizada</h3>
+      </div>
+      <div data-adm-sec="pessoas" hidden><h3>Família autorizada</h3>
       <p class="hint">Só estes emails Google (e os administradores) entram no site. Podes colar vários, separados por vírgula ou por linha.</p>
       <textarea id="mMail" style="min-height:70px" placeholder="ana@gmail.com, joao@gmail.com"></textarea>
       <p><button class="btn" id="btnAddMember">Autorizar</button></p>
@@ -424,11 +451,11 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
       <p><button class="btn" id="btnAddGuest" type="button">Adicionar convidado</button></p>
       <ul class="list" id="guList"></ul>
 
-      <h3>Publicar notícia da família</h3>
-      <label for="nTitle">Título</label><input id="nTitle" maxlength="100">
-      <label for="nText">Texto</label><textarea id="nText" maxlength="1500"></textarea>
-      <label>Imagem (opcional): <span id="nImgSt"></span></label><input id="nImgFile" type="file" accept="image/*">
-      <p><button class="btn" id="btnNews" type="button">Publicar</button></p>
+      <h3>Publicadores de notícias ✍️</h3>
+      <p class="hint">Estas pessoas (que também devem estar em «Família autorizada») podem publicar notícias e apagar as suas. Não têm acesso a mais nada na administração.</p>
+      <textarea id="pbMail" style="min-height:60px" placeholder="publicador@gmail.com"></textarea>
+      <p><button class="btn" id="btnAddPub" type="button">Adicionar publicador</button></p>
+      <ul class="list" id="pbList"></ul>
 
       <h3>Convidados de brincadeira 🎭</h3>
       <p class="hint">Estes emails veem um painel de administração falso (sem qualquer acesso a dados reais) e só terminam sessão depois de marcarem 67 pontos no Bubble Shooter.</p>
@@ -441,6 +468,14 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
       <div class="row"><input id="aMail" type="email" placeholder="email@gmail.com"><button class="btn" id="btnAddAdmin" style="flex:0 0 auto">Autorizar</button></div>
       <ul class="list" id="aList" style="margin-top:8px"></ul>
       <p class="hint" style="margin-top:14px">Para remover respostas, listas ou pratos de outras pessoas, usa o botão «Remover» nos separadores respetivos.</p>
+    </div>
+      <div data-adm-sec="noticias" hidden><h3>Publicar notícia da família</h3>
+      <label for="nTitle">Título</label><input id="nTitle" maxlength="100">
+      <label for="nText">Texto</label><textarea id="nText" maxlength="1500"></textarea>
+      <label>Imagem (opcional): <span id="nImgSt"></span></label><input id="nImgFile" type="file" accept="image/*">
+      <p><button class="btn" id="btnNews" type="button">Publicar</button></p>
+
+      </div>
     </section>
   </main>
 </div>
@@ -450,6 +485,17 @@ body{--pine2:color-mix(in srgb,var(--pine) 80%,#fff)}
 </div>
 <div class="toast" id="toast" hidden></div>
 
+<script>
+(function () {
+  var u = window.__ui; if (!u) return;
+  var t = document.getElementById("siteTitle"); if (t) t.textContent = (u.emoji || "") + " " + (u.name || "");
+  var l = document.getElementById("loginFest"); if (l) l.textContent = u.greet || "";
+  var g = document.querySelector(".garland"); if (g) g.classList.toggle("off", !u.garland);
+  var a = document.getElementById("loginTitle"); if (a && u.loginTitle) a.textContent = u.loginTitle;
+  var b = document.getElementById("loginText"); if (b && u.loginText) b.textContent = u.loginText;
+  document.documentElement.classList.remove("pre");
+})();
+</script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,browserPopupRedirectResolver,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -482,7 +528,7 @@ const db = getFirestore(app);
 const storage = getStorage(app);
 navigator.storage?.persist?.();
 
-let user = null, isAdmin = false, isGuest = false, unsubs = [], filled = {}, cur = null, evList = [], pendingSelect = null;
+let user = null, isAdmin = false, isGuest = false, isPub = false, unsubs = [], filled = {}, cur = null, evList = [], pendingSelect = null;
 let events = {}, data = {}, game = null;
 
 // ---------- Login ----------
@@ -505,9 +551,12 @@ onAuthStateChanged(auth, async u => {
   let guest = false, ok = isAdmin;
   if (!ok) { try { guest = (await getDoc(doc(db, "guests", u.email.toLowerCase()))).exists(); } catch (e) { console.error(e); } }
   if (!ok && !guest) { try { ok = (await getDoc(doc(db, "members", u.email.toLowerCase()))).exists(); } catch (e) { ok = false; console.error(e); } }
+  isPub = false; if (ok && !isAdmin) { try { isPub = (await getDoc(doc(db, "publishers", u.email.toLowerCase()))).exists(); } catch (e) { console.error(e); } }
   let fake = false;
   if (!ok && !guest) { try { fake = (await getDoc(doc(db, "fakes", u.email.toLowerCase()))).exists(); } catch (e) { console.error(e); } }
-  $("btnOut").hidden = fake; $("adminBadge").hidden = !(isAdmin || fake || guest); $("adminBadge").textContent = guest ? "Convidado" : "Admin";
+  $("btnOut").hidden = fake; $("adminBadge").hidden = !(isAdmin || fake || guest || isPub); $("adminBadge").textContent = guest ? "Convidado" : isAdmin || fake ? "Admin" : "Publicador";
+  $("tabAdmin").hidden = !(isAdmin || isPub); $("tabAdmin").querySelector(".tl").textContent = isAdmin ? "Admin" : "Publicar"; $("tabAdmin").querySelector(".ti").textContent = isAdmin ? "⚙️" : "✍️";
+  $("admTitle").textContent = isAdmin ? "Administração" : "Publicar notícias"; document.body.classList.toggle("pubonly", !isAdmin && isPub); admView(isAdmin ? "aspeto" : "noticias");
   $("deniedMail").textContent = u.email; $("denied").hidden = ok || guest || fake; $("app").hidden = !(ok || guest); $("fake").hidden = !fake;
   if (fake) { startFake(); return; }
   if (!ok && !guest) return;
@@ -519,9 +568,9 @@ onAuthStateChanged(auth, async u => {
 // ---------- Separadores e escolha de evento ----------
 function openTab(n) {
   document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-selected", x.dataset.tab === n));
-  const showSec = n === "festas" ? festSub : n;
+  const showSec = n === "festas" ? (noFest ? "festnone" : festSub) : n;
   document.querySelectorAll("[data-sec]").forEach(s => { s.hidden = s.dataset.sec !== showSec; });
-  $("festBar").hidden = n !== "festas";
+  $("festBar").hidden = n !== "festas"; $("festNav").hidden = noFest; renderFestStatus();
   document.querySelectorAll("#festNav button").forEach(b => b.setAttribute("aria-pressed", b.dataset.sub === festSub));
   if (n === "chat") { const b = $("chatBox"); b.scrollTop = b.scrollHeight; renderChat(); }
   if (n === "jogos") showLobby(); else stopGame();
@@ -537,7 +586,7 @@ const easter = y => { const a = y % 19, b = (y / 100) | 0, c = y % 100, d = (b /
 const pad = n => String(n).padStart(2, "0");
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const DEF_SCHED = {natal: {s: "12-01", e: "12-26", y: true}, ano: {s: "12-27", e: "01-06", y: true}, pascoa: {b: 14, a: 2}};
-let siteFest = true, autoFest = true, decorOn = true, manual = "none", sched = {}, noFest = false, festInit = false, festSub = "convite";
+let siteFest = true, autoFest = true, decorOn = true, manual = "none", sched = {}, noFest = (() => { try { return localStorage.getItem("fest") === "none"; } catch (e) { return false; } })(), festInit = false, festSub = "convite";
 const schedOf = id => ({...DEF_SCHED[id], ...(sched[id] || {})});
 function inWindow(id, d = new Date()) {
   const S = schedOf(id), t = ymd(d);
@@ -552,19 +601,19 @@ function visibleFests() {
   if (!autoFest) return manual === "none" ? [] : manual === "all" ? evList : evList.filter(e => e.id === manual);
   return evList.filter(e => inWindow(e.id));
 }
-// só Natal, Páscoa e Ano Novo têm tema e enfeites
+// só Natal, Páscoa e Ano Novo têm tema e enfeites; «Nenhuma» devolve o tema normal
 function themeFest() {
-  if (!siteFest) return null;
-  if (!autoFest) return MAIN[manual] ? manual : null;
-  return ["natal", "pascoa", "ano"].find(id => inWindow(id)) || null;
+  if (!siteFest || noFest) return null;
+  const cal = !autoFest ? (MAIN[manual] ? manual : null) : ["natal", "pascoa", "ano"].find(id => inWindow(id)) || null;
+  return MAIN[cur] && visibleFests().some(e => e.id === cur) ? cur : cal;
 }
-const festVisible = () => visibleFests().length > 0 && !noFest;
+const festVisible = () => visibleFests().length > 0;
 $("festNav").onclick = e => { const b = e.target.closest("[data-sub]"); if (b) { festSub = b.dataset.sub; openTab("festas"); } };
 function applyFest() {
-  const v = festVisible(), vis = visibleFests(), gifts = v && vis.find(e => e.id === cur)?.gifts;
+  const vis = visibleFests(), v = vis.length > 0, gifts = v && !noFest && vis.find(e => e.id === cur)?.gifts;
   document.querySelector("#tabs [data-tab=festas]").hidden = !v;
   $("subPrendas").hidden = !gifts; if (!gifts && festSub === "prendas") festSub = "convite";
-  $("evsw").hidden = !vis.length; $("meFestBox").hidden = !vis.length;
+  $("evsw").hidden = !v; $("meFestBox").hidden = !v;
   const sel = document.querySelector("#tabs [aria-selected=true]"); if (sel?.dataset.tab === "festas" && v) openTab("festas");
 }
 function setEvent(id) {
@@ -637,6 +686,7 @@ function listen() {
     watch(collection(db, "members"), s => showMembers(s.docs.map(d => d.id)));
     watch(collection(db, "fakes"), s => showFakes(s.docs.map(d => d.id)));
     watch(collection(db, "guests"), s => showGuests(s.docs.map(d => d.id)));
+    watch(collection(db, "publishers"), s => showPubs(s.docs.map(d => d.id)));
   }
 }
 
@@ -955,10 +1005,12 @@ $("btnChat").onclick = send;
 $("cText").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); send(); } };
 
 function showAdmins(emails) {
+  cnt.a = emails.length; renderStats();
   $("aList").innerHTML = emails.map(m => `<li><span>${esc(m)}</span>${m===user.email.toLowerCase()?"<small>tu</small>":`<button class="btn del" data-del="admins" data-id="${esc(m)}">Remover</button>`}</li>`).join("");
 }
 
 function showMembers(emails) {
+  cnt.m = emails.length; renderStats();
   $("mList").innerHTML = emails.length ? emails.sort().map(m => `<li><span>${esc(m)}</span><button class="btn del" data-del="members" data-id="${esc(m)}">Remover</button></li>`).join("") : "<li>Ainda não autorizaste ninguém além dos administradores.</li>";
 }
 
@@ -1063,6 +1115,7 @@ function listenGuest() {
 }
 
 function showGuests(emails) {
+  cnt.g = emails.length; renderStats();
   $("guList").innerHTML = emails.length ? emails.sort().map(m => `<li><span>${esc(m)}</span><button class="btn del" data-del="guests" data-id="${esc(m)}">Remover</button></li>`).join("") : "<li>Nenhum convidado.</li>";
 }
 
@@ -1071,7 +1124,7 @@ let newsPosts = [], worldAt = 0;
 const fmtDT = t => new Date(t).toLocaleString("pt-PT", {day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"});
 const FEEDS = [["RTP", "https://www.rtp.pt/noticias/rss"], ["Público", "https://feeds.feedburner.com/PublicoRSS"]];
 function renderNews() {
-  $("nFam").innerHTML = newsPosts.length ? newsPosts.map(n => `<article class="post"><span class="src">Família</span><small>${n.createdAt?.toDate ? fmtDT(n.createdAt.toMillis()) : ""} · ${esc(n.author || "")}${isAdmin ? ` <button class="btn del" data-del="news" data-id="${esc(n.id)}">Apagar</button>` : ""}</small><h3>${esc(n.title)}</h3>${n.image && n.image.startsWith("data:image/") ? `<img class="pimg zm" loading="lazy" decoding="async" src="${n.image}" alt="">` : ""}<p style="white-space:pre-wrap;margin:6px 0 0">${esc(n.text)}</p></article>`).join("") : '<p class="hint">Ainda não há novidades. Os administradores podem publicar aqui.</p>';
+  $("nFam").innerHTML = newsPosts.length ? newsPosts.map(n => `<article class="post"><span class="src">Família</span><small>${n.createdAt?.toDate ? fmtDT(n.createdAt.toMillis()) : ""} · ${esc(n.author || "")}${isAdmin || (isPub && n.uid === user.uid) ? ` <button class="btn del" data-del="news" data-id="${esc(n.id)}">Apagar</button>` : ""}</small><h3>${esc(n.title)}</h3>${n.image && n.image.startsWith("data:image/") ? `<img class="pimg zm" loading="lazy" decoding="async" src="${n.image}" alt="">` : ""}<p style="white-space:pre-wrap;margin:6px 0 0">${esc(n.text)}</p></article>`).join("") : '<p class="hint">Ainda não há novidades. Os administradores podem publicar aqui.</p>';
 }
 async function loadWorld() {
   if (Date.now() - worldAt < 600000) return; worldAt = Date.now();
@@ -1208,28 +1261,32 @@ pickImg("nImgFile", "nImgSt", 900, 320000, d => nImg = d);
 $("btnNews").onclick = () => {
   const title = $("nTitle").value.trim(), text = $("nText").value.trim();
   if (!title) return toast("Escreve um título.");
-  run(async () => { await addDoc(collection(db, "news"), {title, text, image: nImg, author: myName(), createdAt: serverTimestamp()}); $("nTitle").value = ""; $("nText").value = ""; nImg = ""; $("nImgSt").textContent = ""; }, "Notícia publicada");
+  run(async () => { await addDoc(collection(db, "news"), {title, text, image: nImg, author: myName(), uid: user.uid, createdAt: serverTimestamp()}); $("nTitle").value = ""; $("nText").value = ""; nImg = ""; $("nImgSt").textContent = ""; }, "Notícia publicada");
 };
 
 // ---------- Aspeto do site ----------
-let siteName = "Em Família";
+let siteName = "Em Família", siteEmoji = "👪", loginTitleV = "", loginTextV = "";
+const DEF_LT = "Vamos juntar a família", DEF_LX = "Entra com a tua conta Google para conversar, jogar, ouvir música, ver fotos e organizar as festas da família.";
 function applySite(d) {
   siteName = (d?.name || "Em Família").slice(0, 40);
-  const em = [...(d?.emoji || "👪")].slice(0, 2).join("");
+  const em = [...(d?.emoji || "👪")].slice(0, 2).join(""); siteEmoji = em;
   $("siteTitle").textContent = em + " " + siteName; document.title = siteName;
   $("sName").value = d?.name || ""; $("sEmoji").value = d?.emoji || "";
+  loginTitleV = d?.loginTitle || ""; loginTextV = d?.loginText || "";
+  $("loginTitle").textContent = loginTitleV || DEF_LT; $("loginText").textContent = loginTextV || DEF_LX; $("sLoginTitle").value = loginTitleV; $("sLoginText").value = loginTextV;
+  document.documentElement.classList.remove("pre");
   siteTheme = {color: d?.color, accent: d?.accent, bg: d?.bg}; sBg = d?.bg || ""; sGroupPhoto = d?.groupPhoto || ""; sitePhoto = d?.groupPhoto || ""; siteGroupName = d?.groupName || "Todos";
   $("sColor").value = d?.color || "#1d3557"; $("sAccent").value = d?.accent || "#c8452d"; $("sBgSt").textContent = sBg ? "definido" : "nenhum"; $("sGpSt").textContent = sGroupPhoto ? "definida" : "nenhuma";
   ordDraft = fullOrder(d?.order); renderOrd(); applyTabOrder(d?.order);
   const f = d?.fest !== false; $("sFest").checked = f; siteFest = f;
   autoFest = d?.auto !== false; decorOn = d?.decor !== false; manual = d?.manual || "none"; sched = d?.sched || {};
-  $("fAuto").checked = autoFest; $("fDecor").checked = decorOn; renderSchedAdmin(); setAppIcon(d?.appIcon || "");
+  $("fAuto").checked = autoFest; $("fDecor").checked = decorOn; renderSchedAdmin(); 
   applyTheme(); renderBanner(); if (user) { renderEvents(); renderRooms(); }
   const ic = document.querySelector("link[rel=icon]");
   if (ic) ic.href = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">${esc(em)}</text></svg>`);
 }
 getDoc(doc(db, "config", "site")).then(s => applySite(s.exists() ? s.data() : null)).catch(() => {});
-$("btnSite").onclick = () => run(() => setDoc(doc(db, "config", "site"), {name: $("sName").value.trim().slice(0, 40), emoji: [...$("sEmoji").value.trim()].slice(0, 2).join(""), fest: $("sFest").checked, color: $("sColor").value, accent: $("sAccent").value, bg: sBg, groupPhoto: sGroupPhoto, order: ordDraft, appIcon: sIcon}, {merge: true}), "Aspeto guardado");
+$("btnSite").onclick = () => run(() => setDoc(doc(db, "config", "site"), {name: $("sName").value.trim().slice(0, 40), emoji: [...$("sEmoji").value.trim()].slice(0, 2).join(""), fest: $("sFest").checked, color: $("sColor").value, accent: $("sAccent").value, bg: sBg, groupPhoto: sGroupPhoto, order: ordDraft, loginTitle: $("sLoginTitle").value.trim(), loginText: $("sLoginText").value.trim()}, {merge: true}), "Aspeto guardado");
 
 // ---------- Resultados, rankings e torneios ----------
 function setGT(k) {
@@ -1483,11 +1540,11 @@ document.addEventListener("change", async e => {
   try {
     const buf = new Uint8Array(await f.arrayBuffer()); let bin = "";
     for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
-    const b64 = btoa(bin), CH = 699000, n = Math.ceil(b64.length / CH), iref = doc(collection(db, C, S.open, "items"));
+    const b64 = btoa(bin), CH = 500000, n = Math.ceil(b64.length / CH), iref = doc(collection(db, C, S.open, "items"));
     for (let k = 0; k < n; k++) { toast(`A enviar música… ${k + 1}/${n}`); await setDoc(doc(db, C, S.open, "items", iref.id, "chunks", String(k)), {i: k, d: b64.slice(k * CH, (k + 1) * CH), uid: user.uid}); }
     await setDoc(iref, {title: f.name.replace(/\.[^.]+$/, "").slice(0, 80), file: true, chunks: n, mime: f.type || "audio/mpeg", uid: user.uid, name: myName(), createdAt: serverTimestamp()});
     toast("Música enviada 🎵");
-  } catch (err) { console.error(err); toast("Falhou o envio da música."); }
+  } catch (err) { console.error(err); toast("Falhou o envio da música (" + (err.code || err.message || "erro") + ")."); }
 });
 function showLightbox(src) { $("lbImg").src = src; $("lbImg").classList.remove("full"); $("lb").hidden = false; $("lbShare").hidden = !navigator.canShare; }
 document.addEventListener("click", async e => {
@@ -1551,13 +1608,14 @@ function setDeco(kind) {
 function applyTheme() {
   const f = themeFest(), ev = evList.find(e => e.id === f), B = MAIN[f], s = document.body.style;
   const color = (f ? (ev?.color || B.color) : siteTheme.color) || "#1d3557", accent = (f ? (ev?.accent || B.accent) : siteTheme.accent) || "#c8452d", bgi = f ? ev?.bg : siteTheme.bg;
-  s.setProperty("--pine", color); s.setProperty("--berry", accent);
-  s.setProperty("--g1", f ? B.g1 : "var(--gold)"); s.setProperty("--g2", f ? B.g2 : "var(--berry)");
+  const g1 = f ? B.g1 : "#f4c95d", g2 = f ? B.g2 : accent;
+  s.setProperty("--pine", color); s.setProperty("--berry", accent); s.setProperty("--g1", g1); s.setProperty("--g2", g2);
   s.backgroundImage = bgi ? `linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),url("${bgi}")` : "none";
   s.backgroundSize = "cover"; s.backgroundPosition = "center"; s.backgroundAttachment = "fixed";
   document.querySelector("meta[name=theme-color]").content = color;
-  $("loginFest").textContent = f ? B.greet : ""; document.querySelector(".garland").hidden = !f;
+  $("loginFest").textContent = f ? B.greet : ""; document.querySelector(".garland").classList.toggle("off", !f);
   setDeco(f && decorOn ? B.deco : "");
+  try { localStorage.setItem("ui", JSON.stringify({name: siteName, emoji: siteEmoji, color, accent, g1, g2, greet: f ? B.greet : "", garland: !!f, loginTitle: loginTitleV, loginText: loginTextV})); } catch (e) { /* sem armazenamento */ }
 }
 function renderBanner() {
   const f = themeFest(), B = MAIN[f], vis = visibleFests(), ev = vis.find(e => e.id === f) || vis[0]; let h2 = "";
@@ -1619,7 +1677,7 @@ function renderSchedAdmin() {
     return `<div class="pbox" data-sid="${esc(id)}"><b>${I.emoji} ${esc(I.name)}</b><small>${tag}</small><div class="row"><div><label>Início</label><input class="ss" type="date" value="${full(S.s)}"></div><div><label>Fim</label><input class="se" type="date" value="${full(S.e)}"></div></div><label class="chk"><input class="sy" type="checkbox"${S.y ? " checked" : ""}> Repetir todos os anos</label></div>`;
   }).join("");
   $("fManual").innerHTML = '<option value="none">🚫 Nenhuma</option><option value="all">📋 Todas (ignorar datas)</option>' + ids.map(id => `<option value="${esc(id)}">${esc(info(id).emoji + " " + info(id).name)}</option>`).join("");
-  $("fManual").value = manual; $("fManualBox").hidden = $("fAuto").checked;
+  $("fManual").value = manual; $("fManualBox").hidden = $("fAuto").checked; renderAdmNow();
 }
 $("fAuto").onchange = () => { $("fManualBox").hidden = $("fAuto").checked; };
 $("btnSched").onclick = () => {
@@ -1633,28 +1691,31 @@ $("btnSched").onclick = () => {
   run(() => setDoc(doc(db, "config", "site"), {auto: $("fAuto").checked, decor: $("fDecor").checked, manual: $("fManual").value || "none", sched: out}, {merge: true}), "Calendário guardado");
 };
 
-// ---------- Ícone da app (alterável no painel de administração) ----------
-let sIcon = "";
-async function squareIcon(file, size, lim) {
-  const img = await new Promise((ok, bad) => { const i = new Image(), u = URL.createObjectURL(file); i.onload = () => { URL.revokeObjectURL(u); ok(i); }; i.onerror = bad; i.src = u; });
-  for (const sz of [size, 384, 256]) {
-    const cv = document.createElement("canvas"); cv.width = cv.height = sz; const mm = Math.min(img.width, img.height);
-    cv.getContext("2d").drawImage(img, (img.width - mm) / 2, (img.height - mm) / 2, mm, mm, 0, 0, sz, sz);
-    const d = cv.toDataURL("image/png"); if (d.length <= lim) return d;
-  }
-  throw new Error("grande");
+// ---------- Painel de administração: separadores, resumo, publicadores, estado ----------
+const cnt = {};
+function renderStats() { $("admStats").innerHTML = [["👥", "membros", cnt.m], ["🎫", "convidados", cnt.g], ["🛡️", "admins", cnt.a], ["✍️", "publicadores", cnt.p]].map(([i, l, n]) => `<div><b>${n ?? "–"}</b>${i} ${l}</div>`).join(""); }
+function admView(k) { document.querySelectorAll("[data-adm-sec]").forEach(s => { s.hidden = s.dataset.admSec !== k; }); document.querySelectorAll("#admNav button").forEach(b => b.setAttribute("aria-pressed", b.dataset.adm === k)); }
+$("admNav").onclick = e => { const b = e.target.closest("[data-adm]"); if (b) admView(b.dataset.adm); };
+function showPubs(emails) { cnt.p = emails.length; renderStats(); $("pbList").innerHTML = emails.length ? emails.sort().map(m => `<li><span>${esc(m)}</span><button class="btn del" data-del="publishers" data-id="${esc(m)}">Remover</button></li>`).join("") : "<li>Nenhum publicador.</li>"; }
+$("btnAddPub").onclick = () => {
+  const list = [...new Set($("pbMail").value.toLowerCase().split(/[\s,;]+/).filter(m => /^\S+@\S+\.\S+$/.test(m)))];
+  if (!list.length) return toast("Escreve pelo menos um email válido.");
+  run(async () => { await Promise.all(list.map(m => setDoc(doc(db, "publishers", m), {addedBy: user.email, createdAt: serverTimestamp()}))); $("pbMail").value = ""; }, "Publicador adicionado");
+};
+function windowText(id) {
+  const S = schedOf(id), yr = new Date().getFullYear();
+  if (id === "pascoa") return `Páscoa a ${easter(yr).toLocaleDateString("pt-PT", {day: "numeric", month: "long"})} (de ${S.b ?? 14} dias antes a ${S.a ?? 2} depois)`;
+  if (!S.s || !S.e) return "sem datas definidas";
+  const f = v => v.length === 5 ? v.slice(3) + "/" + v.slice(0, 2) : v.slice(8) + "/" + v.slice(5, 7) + "/" + v.slice(0, 4);
+  return `${f(S.s)} → ${f(S.e)}${S.y ? " (todos os anos)" : ""}`;
 }
-$("sIconFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { sIcon = await squareIcon(f, 512, 180000); $("sIconPrev").src = sIcon; $("sIconSt").textContent = "pronto (clica em Guardar aspeto)"; } catch (err) { toast("Imagem demasiado pesada. Usa uma imagem mais simples."); } };
-$("sIconClear").onclick = () => { sIcon = ""; $("sIconPrev").removeAttribute("src"); $("sIconSt").textContent = "será reposto (Guardar aspeto)"; };
-function setAppIcon(icon) {
-  sIcon = icon; if (icon) $("sIconPrev").src = icon; else $("sIconPrev").removeAttribute("src");
-  $("sIconSt").textContent = icon ? "personalizado" : "padrão";
-  const apple = document.querySelector("link[rel=apple-touch-icon]"); if (apple) apple.href = icon || "icon-192.png";
-  if (!icon) return;
-  const ic = document.querySelector("link[rel=icon]"); if (ic) ic.href = icon;
-  const base = location.origin + location.pathname.replace(/[^/]*$/, ""), c = document.querySelector("meta[name=theme-color]").content;
-  const mf = {name: siteName, short_name: siteName.slice(0, 12), id: base, start_url: base, scope: base, display: "standalone", background_color: c, theme_color: c, lang: "pt-PT", icons: [{src: icon, sizes: "512x512", type: "image/png", purpose: "any"}, {src: icon, sizes: "192x192", type: "image/png", purpose: "any"}]};
-  document.querySelector("link[rel=manifest]").href = URL.createObjectURL(new Blob([JSON.stringify(mf)], {type: "application/manifest+json"}));
+function renderFestStatus() {
+  const e = visibleFests().find(x => x.id === cur);
+  $("festStatus").textContent = noFest ? "Nenhuma festividade selecionada." : e ? `${e.emoji || "🎉"} ${e.name} · ${windowText(e.id)}` : "";
+}
+function renderAdmNow() {
+  const f = themeFest(), vis = visibleFests().map(e => `${e.emoji || "🎉"} ${e.name}`);
+  $("admFestNow").textContent = `Hoje: ${new Date().toLocaleDateString("pt-PT")} · Modo: ${autoFest ? "automático" : "manual"} · Tema: ${f ? MAIN[f].emoji + " " + MAIN[f].name + (decorOn ? " (com enfeites)" : " (sem enfeites)") : "normal"} · Visíveis: ${vis.join(", ") || "nenhuma"}`;
 }
 
 // ---------- Ações ----------
