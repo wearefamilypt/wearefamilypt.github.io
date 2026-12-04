@@ -863,7 +863,10 @@ async function pushSetup() {
   } catch (e) { console.error("push:", e); }
 }
 
-const avatar = (photo, name, cls = "") => photo && /^(data:image\/|https:\/\/)/.test(photo) ? `<img class="av ${cls}" src="${esc(photo)}" alt="">` : `<span class="av ${cls}">${esc((String(name || "?").trim()[0] || "?").toUpperCase())}</span>`;
+const avatar = (photo, name, cls = "", email = "") => {
+  const dp = email ? ` data-pic="${esc(email)}"` : "";
+  return photo && /^(data:image\/|https:\/\/)/.test(photo) ? `<img class="av ${cls}" src="${esc(photo)}" alt=""${dp}>` : `<span class="av ${cls}"${dp}>${esc((String(name || "?").trim()[0] || "?").toUpperCase())}</span>`;
+};
 const nameOfEmail = (e, d) => people.find(x => x.email === e)?.name || d?.names?.[e] || e;
 const tlabel = t => { if (!t) return ""; const d = new Date(t); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString("pt-PT", {hour: "2-digit", minute: "2-digit"}) : d.toLocaleDateString("pt-PT", {day: "2-digit", month: "2-digit"}); };
 function renderRooms() {
@@ -872,25 +875,25 @@ function renderRooms() {
   Object.entries(dms).forEach(([id, d]) => {
     const t = ms({createdAt: d.last}), n = unreadDm(id) ? "•" : 0;
     if (d.isGroup) items.push({id, name: d.name, photo: d.photo, prev: (d.lastName ? d.lastName + ": " : "") + (d.lastText || ""), t, n});
-    else { const o = d.members.find(m => m !== myMail()), p = people.find(x => x.email === o); items.push({id, name: nameOfEmail(o, d) + (p?.guest ? " 🎫" : ""), photo: p?.photo, prev: (d.lastFrom === myMail() ? "Tu: " : "") + (d.lastText || ""), t, n}); }
+    else { const o = d.members.find(m => m !== myMail()), p = people.find(x => x.email === o); items.push({id, name: nameOfEmail(o, d) + (p?.guest ? " 🎫" : ""), photo: p?.photo, email: o, prev: (d.lastFrom === myMail() ? "Tu: " : "") + (d.lastText || ""), t, n}); }
   });
   items.sort((a, b) => b.t - a.t);
-  $("clist").innerHTML = items.length ? items.map(it => `<button class="citem" data-room="${esc(it.id)}">${it.emoji && !it.photo ? `<span class="av">${it.emoji}</span>` : avatar(it.photo, it.name)}<span class="cm"><b>${esc(it.name)}</b><small>${esc(it.prev)}</small></span><span class="ct">${tlabel(it.t)}${it.n ? `<span class="dot">${it.n}</span>` : ""}</span></button>`).join("") : '<p class="hint">Ainda não tens conversas. Usa «➕ Conversa» ou «👥 Grupo».</p>';
+  $("clist").innerHTML = items.length ? items.map(it => `<button class="citem" data-room="${esc(it.id)}">${it.emoji && !it.photo ? `<span class="av">${it.emoji}</span>` : avatar(it.photo, it.name, "", it.email || "")}<span class="cm"><b>${esc(it.name)}</b><small>${esc(it.prev)}</small></span><span class="ct">${tlabel(it.t)}${it.n ? `<span class="dot">${it.n}</span>` : ""}</span></button>`).join("") : '<p class="hint">Ainda não tens conversas. Usa «➕ Conversa» ou «👥 Grupo».</p>';
   renderHeader();
 }
 function renderHeader() {
   if (room === "none" || $("chView").hidden) return;
-  const d = dms[room]; let name, photo, hint;
+  const d = dms[room]; let name, photo, hint, pe = "";
   if (room === "geral") { name = siteGroupName; photo = sitePhoto; hint = "Conversa de todos"; }
   else if (d?.isGroup) { name = d.name; photo = d.photo; hint = d.members.map(m => m === myMail() ? "tu" : String(nameOfEmail(m, d)).split(" ")[0]).join(", "); }
-  else { const o = d ? d.members.find(m => m !== myMail()) : room.split("__").find(x => x !== myMail()); name = nameOfEmail(o, d); photo = people.find(x => x.email === o)?.photo; hint = "Conversa privada · só vocês dois a veem"; }
-  $("chName").textContent = name; $("chAv").innerHTML = avatar(photo, name); $("roomHint").textContent = hint;
+  else { const o = d ? d.members.find(m => m !== myMail()) : room.split("__").find(x => x !== myMail()); name = nameOfEmail(o, d); photo = people.find(x => x.email === o)?.photo; pe = o; hint = "Conversa privada · só vocês dois a veem"; }
+  $("chName").textContent = name; $("chAv").innerHTML = avatar(photo, name, "", pe); $("roomHint").textContent = hint;
   const mu = prefs().mute.includes(room), mb = $("btnMute"); mb.hidden = false; mb.textContent = mu ? "🔔" : "🔕"; mb.title = mu ? "Ativar avisos" : "Silenciar";
   $("btnGManage").hidden = !(d?.isGroup || (room === "geral" && isAdmin));
 }
 $("btnNewChat").onclick = () => {
   $("gNew").hidden = true;
-  $("nPeople").innerHTML = people.map(p => `<button class="citem" data-with="${esc(p.email)}">${avatar(p.photo, p.name)}<span class="cm"><b>${esc(p.name || p.email)}${p.guest ? " 🎫" : ""}</b></span></button>`).join("") || '<p class="hint">Ainda ninguém entrou no site.</p>';
+  $("nPeople").innerHTML = people.map(p => `<button class="citem" data-with="${esc(p.email)}">${avatar(p.photo, p.name, "", p.email)}<span class="cm"><b>${esc(p.name || p.email)}${p.guest ? " 🎫" : ""}</b></span></button>`).join("") || '<p class="hint">Ainda ninguém entrou no site.</p>';
   $("nChat").hidden = !$("nChat").hidden;
 };
 $("nPeople").onclick = e => { const b = e.target.closest("[data-with]"); if (b) { $("nChat").hidden = true; openRoom(dmId(b.dataset.with)); } };
@@ -957,7 +960,7 @@ function renderChat() {
     const del = (mine || (isAdmin && room === "geral")) ? ` <button class="x" data-del="${room === "geral" ? "messages" : "dm"}" data-id="${esc(m.id)}" aria-label="Apagar mensagem">×</button>` : "";
     const vid = m.video && m.video.startsWith("https://firebasestorage.googleapis.com/") ? `<video src="${esc(m.video)}" controls preload="metadata" playsinline></video>` : "";
     const img = m.image && m.image.startsWith("data:image/") ? `<img class="zm" loading="lazy" decoding="async" src="${m.image}" alt="Imagem enviada">` : "";
-    return `<div class="msg${mine ? " me" : ""}"><small>${avatar(mine ? prof.photo : people.find(x => x.uid === m.uid)?.photo, m.name, "s")} ${esc(m.name)} · ${t}${mine ? " " + tickOf(m) : ""}${del}</small>${esc(m.text)}${img}${vid}</div>`;
+    return `<div class="msg${mine ? " me" : ""}"><small>${avatar(mine ? prof.photo : people.find(x => x.uid === m.uid)?.photo, m.name, "s", mine ? myMail() : (people.find(x => x.uid === m.uid)?.email || ""))} ${esc(m.name)} · ${t}${mine ? " " + tickOf(m) : ""}${del}</small>${esc(m.text)}${img}${vid}</div>`;
   }).join("") : '<p class="hint">Ainda não há mensagens. Diz olá! 👋</p>';
   if (near || changed) box.scrollTop = box.scrollHeight;
   box.dataset.room = room;
@@ -1482,6 +1485,16 @@ $("lbShare").onclick = async () => {
   try { const b = await (await fetch($("lbImg").src)).blob(), f = new File([b], "foto.jpg", {type: b.type || "image/jpeg"}); if (navigator.canShare({files: [f]})) await navigator.share({files: [f]}); else toast("Partilha não suportada neste aparelho."); } catch (e) { /* cancelado */ }
 };
 
+// ---------- Foto de perfil em grande ----------
+document.addEventListener("click", e => { const a = e.target.closest("[data-pic]"); if (!a) return; e.stopPropagation(); e.preventDefault(); openPic(a.dataset.pic); }, true);
+async function openPic(email) {
+  lbNav = null;
+  try { const s = await getDoc(doc(db, "profilePics", email)); if (s.exists()) return showLightbox(s.data().img); } catch (e) { /* sem versão grande */ }
+  const ph = email === myMail() ? prof.photo : people.find(p => p.email === email)?.photo;
+  if (!ph) return toast("Esta pessoa ainda não tem foto de perfil.");
+  showLightbox(ph.replace(/=s\d+(-c)?$/, "=s1024"));
+}
+
 // ---------- Perfil ("Eu") ----------
 async function loadProfile() {
   const ref = doc(db, "profiles", myMail());
@@ -1492,18 +1505,20 @@ async function loadProfile() {
   } catch (e) { console.error(e); prof = {name: user.displayName || user.email, photo: ""}; }
   renderMe(); renderRooms();
 }
-let mePhoto = null;
+let mePhoto = null, mePhotoFull;
 function renderMe() {
-  $("meAv").innerHTML = avatar(mePhoto ?? prof.photo, prof.name, "l"); $("meEmail").textContent = myMail();
+  $("meAv").innerHTML = avatar(mePhoto ?? prof.photo, prof.name, "l", myMail()); $("meEmail").textContent = myMail();
   $("meRole").textContent = isAdmin ? "Administrador" : isGuest ? "Convidado" : "Membro da família";
   if (document.activeElement !== $("meName")) $("meName").value = prof.name || "";
   if (document.activeElement !== $("meBday")) $("meBday").value = prof.bfull || (prof.bday ? "2000-" + prof.bday : "");
 }
-$("mePhotoFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { mePhoto = await shrink(f, 192, 40000); renderMe(); toast("Foto pronta: clica em Guardar."); } catch (err) { toast("Imagem inválida."); } };
-$("mePhotoClear").onclick = () => { mePhoto = ""; renderMe(); };
+$("mePhotoFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { mePhoto = await shrink(f, 256, 60000); mePhotoFull = await shrink(f, 1280, 700000); renderMe(); toast("Foto pronta: clica em Guardar."); } catch (err) { toast("Imagem inválida."); } };
+$("mePhotoClear").onclick = () => { mePhoto = ""; mePhotoFull = ""; renderMe(); };
 $("btnMe").onclick = () => run(async () => {
   const upd = {name: $("meName").value.trim().slice(0, 40) || prof.name}; if (mePhoto !== null) upd.photo = mePhoto; upd.bday = ($("meBday").value || "").slice(5); upd.bfull = $("meBday").value || "";
-  await setDoc(doc(db, "profiles", myMail()), upd, {merge: true}); prof = {...prof, ...upd}; mePhoto = null; renderMe(); renderRooms();
+  await setDoc(doc(db, "profiles", myMail()), upd, {merge: true}); prof = {...prof, ...upd}; mePhoto = null;
+  if (mePhotoFull) await setDoc(doc(db, "profilePics", myMail()), {img: mePhotoFull, uid: user.uid}); else if (mePhotoFull === "") await deleteDoc(doc(db, "profilePics", myMail())).catch(() => {});
+  mePhotoFull = undefined; renderMe(); renderRooms();
 }, "Perfil guardado");
 $("btnMeOut").onclick = () => signOut(auth);
 
@@ -1867,4 +1882,4 @@ document.addEventListener("click", e => {
 });
 </script>
 </body>
-</html>
+                                        </html>
